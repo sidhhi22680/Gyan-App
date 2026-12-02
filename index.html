@@ -5173,5 +5173,27 @@ r.onclick=function(){r.textContent='...';chk().then(function(ok){r.textContent=o
 if(navigator.onLine===false)show();
 })();
 </script>
+<script>
+/* Duplicate sawaal hatane ka fix: same sawaal + same sahi jawab = ek hi rakho (pehla), baaki hata do */
+(function(){try{
+var n=function(x){return String(x==null?'':x).split('|')[0].toLowerCase().replace(/[\s\u200b-\u200d.,;:!?'"`()\[\]{}_\-–—।॥]+/g,'')};
+var seen={},out=[],i,q,k,ans;
+for(i=0;i<QUESTIONS.length;i++){q=QUESTIONS[i];
+ if(!q||q.dup)continue;
+ ans=(Array.isArray(q.o)&&q.o[q.a]!==undefined)?n(q.o[q.a]):'';
+ k=n(q.q)+'#'+ans;
+ if(ans&&seen[k])continue;
+ seen[k]=1;out.push(q)}
+if(out.length!==QUESTIONS.length){QUESTIONS.length=0;Array.prototype.push.apply(QUESTIONS,out)}
+}catch(e){window.gyLog&&gyLog('c:dedupe',e)}})();
+</script>
+<script>
+/* Sab sawaalon ke options ke aage Telegram-quiz jaise rang ke dots: 🟢 🟣 🔵 🟠 🟤 */
+(function(){try{
+var D=['\uD83D\uDFE2','\uD83D\uDFE3','\uD83D\uDD35','\uD83D\uDFE0','\uD83D\uDFE4'],has=/^[\uD83D][\uDFE0-\uDFE4\uDD35\uDD34]|^\uD83D\uDD35/;
+QUESTIONS.forEach(function(q){if(!q||!Array.isArray(q.o))return;
+ q.o=q.o.map(function(x,i){if(typeof x!=='string'||has.test(x))return x;var d=D[i%5]+' ';return x.split('|').map(function(p){return d+p}).join('|')})})
+}catch(e){window.gyLog&&gyLog('c:dots',e)}})();
+</script>
 </body>
 </html>
