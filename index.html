@@ -1178,7 +1178,7 @@ function pcProf(i){var m=PC.list[i];if(!m||document.getElementById('pcprof')||do
   say('');btn('\u2795 '+T('फ्रेंड रिक्वेस्ट भेजें','Send friend request'),function(){bt.innerHTML='';say('\u23F3');
    pcFb('PUT',{n:String(pcName()).slice(0,14),id:lbId(),a:lbAv(),ts:Date.now()},'FR/'+U+'/'+me).then(function(x){if(x&&x.error){say(T('अभी रिक्वेस्ट नहीं जा सकी','Could not send request now'));return}say('\u2705 '+T('फ्रेंड रिक्वेस्ट भेज दी गई','Friend request sent'))}).catch(function(){say(T('नेटवर्क एरर','Network error'))})})
  })}
-function pcRep(i){var m=PC.list[i];if(!m)return;pcFb('POST',{by:PU,n:m.n,u:m.u,m:m.m,img:m.img||'',aud:m.aud||'',ts:Date.now()},'PCR'+PC.code).then(function(){note(T('रिपोर्ट भेज दी गई','Report sent'))}).catch(function(){note(T('रिपोर्ट नहीं जा सकी','Could not send report'))})}
+function pcRep(i){var m=PC.list[i];if(!m)return;var a=window.GYX&&GYX.au&&GYX.au(),ts=Date.now(),d={by:PU,ru:(a&&a.uid)||'',n:m.n,u:m.u,f:m.f||'',m:m.m||'',img:m.img||'',aud:m.aud||'',c:PC.code,k:m.k||'',ts:ts},ok=function(){return 1},no=function(){return 0};Promise.all([pcFb('POST',d,'!reports').then(function(r){return r&&r.error?0:1},no),pcFb('POST',{by:PU,n:m.n,u:m.u,m:m.m,img:m.img||'',aud:m.aud||'',ts:ts},'PCR'+PC.code).then(function(r){return r&&r.error?0:1},no)]).then(function(r){note(r[0]||r[1]?T('रिपोर्ट भेज दी गई','Report sent'):T('रिपोर्ट नहीं जा सकी','Could not send report'))})}
 function pcBlk(i){var m=PC.list[i];if(!m)return;if(!confirm(T('"'+m.n+'" को ब्लॉक करें? उनके सारे मैसेज इस चैट से छिप जाएँगे (चैट में ऊपर से अनब्लॉक कर सकते हैं)।','Block "'+m.n+'"? All their messages will be hidden from this chat (you can unblock from the top of the chat).')))return;blocked[m.u||m.n]=m.n;pcDraw();render();note(T('ब्लॉक किया','Blocked'))}
 
 /* ===== Chat v2: ticks (sent/online/seen), message menu, voice, friends pages, saved ===== */
@@ -2720,8 +2720,45 @@ function helpOpen(){helpClose();try{history.pushState({},'')}catch(e){window.gyL
  +'<div class="card"><b>'+T('अकाउंट डिलीट करें','Delete account')+'</b><p class="muted">'+T('आपका अकाउंट और उससे जुड़ा डेटा हमेशा के लिए हट जाएगा। यह वापस नहीं हो सकता।','Your account and its data will be deleted permanently. This cannot be undone.')+'</p>'
  +'<input id="hdp" type="password" autocomplete="current-password" placeholder="'+T('अपना पासवर्ड डालें','Enter your password')+'" style="margin:6px 0">'
  +'<label style="display:block;margin:6px 0"><input type="checkbox" id="hdk" style="width:auto"> '+T('मैं समझता/समझती हूँ कि यह वापस नहीं होगा','I understand this cannot be undone')+'</label>'
- +'<button class="btn" style="background:#c62828;border-color:#c62828;color:#fff" onclick="acctDel()">🗑️ '+T('मेरा अकाउंट हमेशा के लिए हटाएँ','Permanently delete my account')+'</button></div>';
+ +'<button class="btn" style="background:#c62828;border-color:#c62828;color:#fff" onclick="acctDel()">🗑️ '+T('मेरा अकाउंट हमेशा के लिए हटाएँ','Permanently delete my account')+'</button>'
+  +'<p class="muted">'+T('लॉगिन नहीं हो पा रहा? ईमेल से अकाउंट डिलीट की रिक्वेस्ट भेजें:','Cannot log in? Send an account deletion request by email:')+' <b style="word-break:break-all">'+DEL_EMAIL+'</b></p><button class="btn ghost" onclick="delMail()">✉️ '+T('ईमेल से डिलीट रिक्वेस्ट','Request deletion by email')+'</button></div>';
  document.body.appendChild(d);document.body.style.overflow='hidden'}
+// ===== Admin: Reports panel / रिपोर्ट देखने का पैनल =====
+var ADMIN_EMAILS=['shreesitaram9988@gmail.com']; /* sirf ye email login hone par menu mein Admin dikhega / only these emails see the Admin entry */
+var DEL_EMAIL='shreesitaram9988@gmail.com'; /* account delete request email */
+var ADM={list:{}};
+function isAdmin(){var a=window.GYX&&GYX.au&&GYX.au();return !!(a&&a.email&&ADMIN_EMAILS.indexOf(String(a.email).toLowerCase())>-1)}
+function admClose(){var o=document.getElementById('amo');if(o&&o.remove)o.remove();document.body.style.overflow=''}
+function admOpen(){if(!isAdmin())return;admClose();try{history.pushState({},'')}catch(e){}
+ var d=document.createElement('div');d.id='amo';d.setAttribute('role','dialog');d.style.cssText='position:fixed;left:0;right:0;top:0;bottom:0;z-index:70;background:var(--bg);overflow:auto;padding:12px 16px 48px';
+ d.innerHTML='<div style="display:flex;align-items:center;gap:10px;margin-bottom:8px"><button onclick="admClose()" aria-label="Close" style="border:1px solid var(--line);background:var(--card);border-radius:12px;padding:6px 16px;font-size:22px;font-weight:800">‹</button><b style="font-size:20px">🛡️ '+T('रिपोर्ट','Reports')+'</b><button onclick="admLoad()" aria-label="Refresh" style="margin-left:auto;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:6px 16px;font-size:20px;font-weight:800">↻</button></div><p class="muted" id="amu" style="word-break:break-all"></p><div id="aml"><p class="muted">...</p></div>';
+ document.body.appendChild(d);document.body.style.overflow='hidden';admLoad()}
+function admLoad(){var l=document.getElementById('aml'),u=document.getElementById('amu'),a=window.GYX&&GYX.au&&GYX.au();if(!l||!isAdmin())return;
+ if(u)u.textContent='Admin UID: '+(a?a.uid:'-');l.innerHTML='<p class="muted">...</p>';
+ pcFb('GET',undefined,'!reports','orderBy='+encodeURIComponent('"ts"')+'&limitToLast=30').then(function(r){
+  if(r&&r.error){l.innerHTML='<div class="card"><b>⚠️ '+esc(r.error)+'</b><p class="muted">'+T('Firebase rules में एडमिन को /reports पढ़ने की अनुमति जोड़ें।','Add the admin read rule for /reports in Firebase rules.')+'</p></div>';return}
+  ADM.list=r||{};var ks=Object.keys(ADM.list).sort(function(x,y){return (ADM.list[y].ts||0)-(ADM.list[x].ts||0)});
+  if(!ks.length){l.innerHTML='<div class="card"><p class="muted">'+T('कोई रिपोर्ट नहीं है।','No reports.')+'</p></div>';return}
+  l.innerHTML=ks.map(function(k){var x=ADM.list[k]||{},dt='';try{dt=new Date(x.ts||0).toLocaleString()}catch(e){}
+   var img=x.img?(/^data:image\//.test(x.img)?'<img alt="" src="'+esc(x.img)+'" style="max-width:100%;border-radius:10px;margin:6px 0">':'<p class="muted">📷 photo</p>'):'';
+   return '<div class="card" id="r_'+esc(k)+'"><b>'+esc(x.n||'?')+'</b> <span class="muted" style="font-size:13px">'+esc(dt)+'</span>'
+   +'<p style="word-break:break-word;margin:6px 0">'+(x.m?esc(x.m):'<i class="muted">(no text)</i>')+'</p>'+img+(x.aud?'<p class="muted">🎤 voice message</p>':'')
+   +'<p class="muted" style="font-size:12px;word-break:break-all">'+T('रिपोर्ट किए गए का UID','Reported UID')+': '+esc(x.f||'—')+'<br>'+T('रिपोर्ट करने वाला','Reporter')+': '+esc(x.ru||x.by||'—')+'<br>Chat: '+esc(x.c||'—')+'</p>'
+   +(x.f?'<button class="btn" style="background:#c62828;border-color:#c62828;color:#fff" data-k="'+esc(k)+'" onclick="admBan(this.dataset.k)">🚫 '+T('यूज़र को बैन करें','Ban user')+'</button>':'')
+   +(x.c&&x.k?'<button class="btn ghost" data-k="'+esc(k)+'" onclick="admMsg(this.dataset.k)">🗑️ '+T('मैसेज हटाएँ','Delete message')+'</button>':'')
+   +'<button class="btn ghost" data-k="'+esc(k)+'" onclick="admDel(this.dataset.k)">✓ '+T('रिपोर्ट बंद करें','Dismiss report')+'</button></div>'}).join('')
+ }).catch(function(){l.innerHTML='<div class="card"><p class="muted">'+T('नेटवर्क एरर','Network error')+'</p></div>'})}
+function admDone(k,msg){var e=document.getElementById('r_'+k);if(e&&e.remove)e.remove();delete ADM.list[k];note(msg)}
+function admRes(p,okm){return p.then(function(r){if(r&&r.error){note('⚠️ '+r.error);return false}return true}).catch(function(){note(T('नेटवर्क एरर','Network error'));return false})}
+function admBan(k){var x=ADM.list[k];if(!x||!x.f||!isAdmin())return;
+ if(!confirm(T('इस यूज़र को हमेशा के लिए बैन करें?','Ban this user permanently?')+'\n'+(x.n||'')))return;
+ admRes(pcFb('PUT',true,'!bans/'+x.f)).then(function(ok){if(ok)admRes(pcFb('DELETE',undefined,'!reports/'+k)).then(function(){admDone(k,T('यूज़र बैन हो गया','User banned'))})})}
+function admMsg(k){var x=ADM.list[k];if(!x||!x.c||!x.k||!isAdmin())return;
+ if(!confirm(T('यह मैसेज चैट से हटाएँ?','Delete this message from the chat?')))return;
+ admRes(pcFb('DELETE',undefined,'PC'+x.c+'/m/'+x.k)).then(function(ok){if(ok)note(T('मैसेज हटा दिया गया','Message deleted'))})}
+function admDel(k){if(!isAdmin())return;admRes(pcFb('DELETE',undefined,'!reports/'+k)).then(function(ok){if(ok)admDone(k,T('रिपोर्ट बंद की गई','Report dismissed'))})}
+function delMail(){var a=window.GYX&&GYX.au&&GYX.au();location.href='mailto:'+DEL_EMAIL+'?subject='+encodeURIComponent('Gyan App - account deletion request')+'&body='+encodeURIComponent('Please delete my Gyan App account.\nRegistered email: '+((a&&a.email)||'')+'\nUser ID: '+((a&&a.uid)||'')+'\n')}
+var _amp=window.onpopstate;window.onpopstate=function(e){if(document.getElementById('amo')){admClose();return}if(typeof _amp==='function')return _amp.call(window,e)};
 // ===== शेयर / Share =====
 var APP_URL='https://sonam22680.github.io/Gyan-App/'; /* Play Store पर आने के बाद यहाँ Play Store का लिंक डालें / put the Play Store link here later */
 function shareGo(text){
@@ -2749,6 +2786,7 @@ function dotMenu(ev){if(ev)ev.stopPropagation();if(document.getElementById('dtm'
  d.style.cssText='position:absolute;right:0;top:calc(100% + 8px);min-width:200px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:12px;box-shadow:0 6px 18px rgba(0,0,0,.3);z-index:80;overflow:hidden';
  d.innerHTML='<button onclick="dotMenuClose();shareApp()" style="'+bs+'">📤 '+T('ऐप शेयर करें','Share app')+'</button>'
   +'<button onclick="dotMenuClose();helpOpen()" style="'+bs+';border-top:1px solid var(--line)">'+T('मदद और संपर्क','Help & Support')+'</button>'
+  +(isAdmin()?'<button onclick="dotMenuClose();admOpen()" style="'+bs+';border-top:1px solid var(--line)">🛡️ '+T('एडमिन: रिपोर्ट','Admin: Reports')+'</button>':'')
   +'<button onclick="dotMenuClose();dirOpen()" style="'+bs+';border-top:1px solid var(--line)">'+dirLabel()+'</button>'
   +(c.ex?'<button onclick="dotMenuClose();exitAsk()" style="'+bs+';border-top:1px solid var(--line)">'+(c.k==='quiz'||c.k==='paper'?T('क्विज़ से बाहर जाएँ','Exit quiz'):T('गेम से बाहर जाएँ','Exit game'))+'</button>':'');
  b.parentNode.appendChild(d);setTimeout(function(){document.addEventListener('click',dotMenuClose)},0)}
@@ -5111,5 +5149,28 @@ render();
 })();
 </script>
 
+<style>
+#gyoff{position:fixed;left:0;right:0;top:0;z-index:99999;display:none;align-items:center;gap:10px;padding:calc(8px + env(safe-area-inset-top,0px)) 12px 8px;background:#B7791F;color:#fff;font-size:14px;font-weight:700;line-height:1.3;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+#gyoff.on{display:flex}
+#gyoff span{flex:1}
+#gyoff button{border:0;border-radius:10px;background:#fff;color:#3B0764;font-weight:800;padding:7px 14px;font-size:14px}
+</style>
+<div id="gyoff" role="alert"><span>🌐 इंटरनेट बंद है • No internet<br><small style="font-weight:500">चैट, लॉगिन और ऑनलाइन गेम्स के लिए नेट चाहिए • Chat, login and online games need internet</small></span><button id="gyoffb" type="button">Retry</button></div>
+<script>
+(function(){
+var b=document.getElementById('gyoff'),r=document.getElementById('gyoffb'),tm=null;
+function show(){b.classList.add('on')}
+function hide(){b.classList.remove('on')}
+function chk(){
+  if(navigator.onLine===false){show();return Promise.resolve(false)}
+  var c=typeof AbortController!=='undefined'?new AbortController():null,to=setTimeout(function(){try{c&&c.abort()}catch(e){}},6000);
+  return fetch('manifest.json?t='+Date.now(),{cache:'no-store',signal:c?c.signal:undefined}).then(function(x){clearTimeout(to);if(x&&x.ok){hide();return true}show();return false}).catch(function(){clearTimeout(to);show();return false})
+}
+window.addEventListener('offline',function(){clearTimeout(tm);tm=setTimeout(function(){if(navigator.onLine===false)show()},1500)});
+window.addEventListener('online',function(){clearTimeout(tm);chk()});
+r.onclick=function(){r.textContent='...';chk().then(function(ok){r.textContent=ok?'OK':'Retry';setTimeout(function(){r.textContent='Retry'},1200)})};
+if(navigator.onLine===false)show();
+})();
+</script>
 </body>
 </html>
