@@ -5150,17 +5150,18 @@ render();
 </script>
 
 <style>
-#gyoff{position:fixed;left:0;right:0;top:0;z-index:99999;display:none;align-items:center;gap:10px;padding:calc(8px + env(safe-area-inset-top,0px)) 12px 8px;background:#B7791F;color:#fff;font-size:14px;font-weight:700;line-height:1.3;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+#gyoff{position:fixed;left:0;right:0;top:0;z-index:99999;display:none;align-items:center;gap:10px;padding:calc(5px + env(safe-area-inset-top,0px)) 12px 5px;background:#B7791F;color:#fff;font-size:13px;font-weight:700;line-height:1.3;box-shadow:0 2px 8px rgba(0,0,0,.25)}
 #gyoff.on{display:flex}
 #gyoff span{flex:1}
-#gyoff button{border:0;border-radius:10px;background:#fff;color:#3B0764;font-weight:800;padding:7px 14px;font-size:14px}
+#gyoff button{border:0;border-radius:10px;background:#fff;color:#3B0764;font-weight:800;padding:6px 12px;font-size:13px}
 </style>
-<div id="gyoff" role="alert"><span>🌐 इंटरनेट बंद है • No internet<br><small style="font-weight:500">चैट, लॉगिन और ऑनलाइन गेम्स के लिए नेट चाहिए • Chat, login and online games need internet</small></span><button id="gyoffb" type="button">Retry</button></div>
+<div id="gyoff" role="alert"><span>🌐 इंटरनेट बंद है • No internet<br><small style="font-weight:500">चैट, लॉगिन, ऑनलाइन गेम्स के लिए नेट चाहिए</small></span><button id="gyoffb" type="button">Retry</button></div>
 <script>
 (function(){
 var b=document.getElementById('gyoff'),r=document.getElementById('gyoffb'),tm=null;
-function show(){b.classList.add('on')}
-function hide(){b.classList.remove('on')}
+function pad(){document.body.style.marginTop=b.classList.contains('on')?b.offsetHeight+'px':''}
+function show(){b.classList.add('on');pad();setTimeout(pad,60)}
+function hide(){b.classList.remove('on');pad()}
 function chk(){
   if(navigator.onLine===false){show();return Promise.resolve(false)}
   var c=typeof AbortController!=='undefined'?new AbortController():null,to=setTimeout(function(){try{c&&c.abort()}catch(e){}},6000);
