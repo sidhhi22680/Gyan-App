@@ -1108,12 +1108,12 @@ function nextQ(){S.locked=false;S.sel=-1;S.timeout=false;if(S.i+1<S.qs.length)S.
 var BAD=['fuck','bitch','kutte','kutta','kutti','kamine','kamina','harami','randi','gandu','mc','bc','bkl','lund','lauda','lode','chut','कुत्ते','कुत्ता','कुत्ती','कमीने','कमीना','हरामी','रंडी','गांडू','लंड','लौड़ा','चूत'],
  BADJ=['chutiya','madarchod','behenchod','bhenchod','bhosdi','bhosda','motherfucker','चूतिया','मादरचोद','बहनचोद','भोसड़ी'],
  FAM=/(^|\s)(bhn|behen|bahan|bhen|maa|mummy|माँ|मां|बहन|बहिन)\s*(k|ke|ki|ka|के|की|का)\s*(land|lund|lauda|loda|chut|लंड|लौड़ा|चूत)/,
- msgs=[], chatErr='', abuse=false, strikes=0, banned=false, blocked={};
+ msgs=[], chatErr='', abuse=false, strikes=0, banned=false, blocked={};try{blocked=JSON.parse(localStorage.getItem('gy_blk')||'{}')||{}}catch(e){blocked={}}function blkSave(){try{localStorage.setItem('gy_blk',JSON.stringify(blocked))}catch(e){}}
 try{strikes=+localStorage.getItem('gy_strikes')||0;banned=strikes>=2}catch(e){window.gyLog&&gyLog('c:strikeslocalStorag',e)}
 var DEVA=['भोसरी','भोसडी','भोसड','कुत्त','कुतिया','चूतिया','चुतिया','चूतिए','चुतिए','मादरचोद','बहनचोद','बेहनचोद','भेनचोद','रंडी','रांड','छिनाल','हरामी','हरामजाद','गांडू','गांड','लौडा','लवडे','लोडे','चोदू','चुदाई','चूदाई','नंगी','नंगा','नंगे','नग्न','सूअर','सुअर','कमीन','हिजडा','बकचोद','झांट'];
 BAD=BAD.concat(['asshole','bastard','pussy','slut','whore','shit','cunt','porn','boobs','nude','nangi','nanga','sexy','kutto','kutiya','kuttiya','suar','kanjri','kanjar','haramzada','haramzade','penchod','pencho','randwa','raand','chinal','hijda','gand','gaand','jhaant','bsdk','mkc','lodu','lavde','lawde','loda','bhosdike','bhosdika','punda','thevdiya','lanja','dengey','khanki','bokachoda','kutiyan','kutiyaan','kuttiyan','randee','rande','randiyan']);
 BADJ=BADJ.concat(['bhosadi','bhosdiwale','maderchod','behnchod','chodu','chutiy','bhenkelode','bhenkelaude','terimakichut','terimaakichut','bhosri','bhosad','randikhana']);
-BAD=BAD.concat(['saale','saala','kamini','kameeni','nayaj','najayaz','gadmra','gadmara','gandmara','gaandmara']);
+BAD=BAD.concat(['kamini','kameeni','nayaj','najayaz','gadmra','gadmara','gandmara','gaandmara']);
 DEVA=DEVA.concat(['कमीनी','नायज','नाजायज','गदमरा','गदमारा']);
 var MORE=[/(^|\s)(land|lund|lauda|loda|lode|लंड|लौड़ा)\s*(le\s*le|lele|le|chus|khale|ले|चूस)(\s|$)/,/(mera|meri|मेरा)\s*(land|lund|lauda|loda|लंड|लौड़ा)/,/(teri|tera|tumhari|तेरी|तुम्हारी)\s+(maa|bahan|behen|bhn|bhen|माँ|मां|बहन)\s+(\S+\s+){0,2}(chod|chud|चोद|चुद)/,/(^|\s)(tu|तू)\s+(mera|meri|मेरा)\s+(beta|bacha|बेटा|बच्चा)/];
 function isAbuse(x,tk,joined){
@@ -1122,7 +1122,7 @@ function isAbuse(x,tk,joined){
  if(/कपडे\s*उतार|kapde\s*utaar/.test(y))return true;
  var z=tk.concat(runs(tk)).concat(tk.map(leet)), jl=leet(joined);
  return z.some(function(w){return BAD.indexOf(w)>-1})||endear(tk)||LOVE(x)||BADJ.some(function(w){return joined.indexOf(w)>-1||jl.indexOf(w)>-1})||FAM.test(x)||MORE.some(function(r){return r.test(x)})}
-var ENDEAR=['jaan','jaanu','janu','jaaneman','janeman','baby','babe','darling','sweetheart','shona','जान','जानू','जानेमन','बेबी','बाबू','डार्लिंग','स्वीटहार्ट'];
+var ENDEAR=['jaan','jaanu','janu','jaaneman','janeman','shona','जान','जानू','जानेमन'];
 var SOFT=['jaan','जान'], OKNEXT=['gaya','gayi','gaye','liya','lo','le','sakta','sakte','sakti','chuka','chuki','chuke','गया','गई','गयी','गए','लिया','लो','ले','सकता','सकते','सकती','चुका','चुकी','चुके','लिए'];
 function endear(tk){for(var i=0;i<tk.length;i++){var w=tk[i];if(SOFT.indexOf(w)>-1){if(OKNEXT.indexOf(tk[i+1])<0)return true}else if(ENDEAR.indexOf(w)>-1)return true}return false}
 function LOVE(x){var s=' '+x.replace(/[^a-z0-9\u0900-\u097F]+/g,' ')+' ';return /( love| luv| lub) (you|u|yu|uu) /.test(s)||/ i (like|lyk) (you|u|yu|uu) /.test(s)||/ (लव|लाइक) (यू|यु|you|u) /.test(s)||/ (iloveyou|iloveu|iluvu|iluvyou|ilikeyou|ilikeu|ily|ilu) /.test(s)}
@@ -1196,7 +1196,7 @@ function pcProf(i){var m=PC.list[i];if(!m||document.getElementById('pcprof')||do
    pcFb('PUT',{n:String(pcName()).slice(0,14),id:lbId(),a:lbAv(),ts:Date.now()},'FR/'+U+'/'+me).then(function(x){if(x&&x.error){say(T('अभी रिक्वेस्ट नहीं जा सकी','Could not send request now'));return}say('\u2705 '+T('फ्रेंड रिक्वेस्ट भेज दी गई','Friend request sent'))}).catch(function(){say(T('नेटवर्क एरर','Network error'))})})
  })}
 function pcRep(i){var m=PC.list[i];if(!m)return;var a=window.GYX&&GYX.au&&GYX.au(),ts=Date.now(),d={by:PU,ru:(a&&a.uid)||'',n:m.n,u:m.u,f:m.f||'',m:m.m||'',img:m.img||'',aud:m.aud||'',c:PC.code,k:m.k||'',ts:ts},ok=function(){return 1},no=function(){return 0};Promise.all([pcFb('POST',d,'!reports').then(function(r){return r&&r.error?0:1},no),pcFb('POST',{by:PU,n:m.n,u:m.u,m:m.m,img:m.img||'',aud:m.aud||'',ts:ts},'PCR'+PC.code).then(function(r){return r&&r.error?0:1},no)]).then(function(r){note(r[0]||r[1]?T('रिपोर्ट भेज दी गई','Report sent'):T('रिपोर्ट नहीं जा सकी','Could not send report'))})}
-function pcBlk(i){var m=PC.list[i];if(!m)return;if(!confirm(T('"'+m.n+'" को ब्लॉक करें? उनके सारे मैसेज इस चैट से छिप जाएँगे (चैट में ऊपर से अनब्लॉक कर सकते हैं)।','Block "'+m.n+'"? All their messages will be hidden from this chat (you can unblock from the top of the chat).')))return;blocked[m.u||m.n]=m.n;pcDraw();render();note(T('ब्लॉक किया','Blocked'))}
+function pcBlk(i){var m=PC.list[i];if(!m)return;if(!confirm(T('"'+m.n+'" को ब्लॉक करें? उनके सारे मैसेज इस चैट से छिप जाएँगे (चैट में ऊपर से अनब्लॉक कर सकते हैं)।','Block "'+m.n+'"? All their messages will be hidden from this chat (you can unblock from the top of the chat).')))return;blocked[m.u||m.n]=m.n;blkSave();pcDraw();render();note(T('ब्लॉक किया','Blocked'))}
 
 /* ===== Chat v2: ticks (sent/online/seen), message menu, voice, friends pages, saved ===== */
 var CV='main',PCB={skip:0},VC={on:0,t0:0,iv:0,rec:null,st:null,ch:[],send:0};
@@ -1280,7 +1280,7 @@ function pcPhoto(inp){var f=inp.files&&inp.files[0];inp.value='';var e=document.
    pcFb('POST',pcWhoO({n:pcName(),u:PU,m:'',img:d,ts:Date.now()}),'PC'+PC.code+'/m').then(function(){if(e)e.textContent='';pcGet()}).catch(function(){if(e)e.textContent=T('नेटवर्क एरर','Network error')})
   }).catch(function(){if(e)e.textContent=T('फ़ोटो जाँची नहीं जा सकी, फिर कोशिश करें।','Could not check the photo, please try again.')})};
  im.onerror=function(){URL.revokeObjectURL(u);if(e)e.textContent=T('फ़ोटो खुल नहीं सकी।','Could not open the photo.')};im.src=u}
-function unb(i){delete blocked[Object.keys(blocked)[i]];render();pcDraw()}
+function unb(i){delete blocked[Object.keys(blocked)[i]];blkSave();render();pcDraw()}
 /* ===== Friends: add friend, requests, accept, notifications (Firebase: FID, FR, FL) ===== */
 var FR={req:[],fl:[],err:0,busy:0,t:0,known:{},on:true,ld:0,live:{},lt:0};
 try{FR.on=localStorage.getItem('gy_fnotif')!=='0'}catch(e){window.gyLog&&gyLog('c:FR.onlocalStorage.',e)}
@@ -2829,10 +2829,10 @@ function isAdmin(){var a=window.GYX&&GYX.au&&GYX.au();return !!(a&&a.email&&ADMI
 function admClose(){var o=document.getElementById('amo');if(o&&o.remove)o.remove();document.body.style.overflow=''}
 function admOpen(){if(!isAdmin())return;admClose();try{history.pushState({},'')}catch(e){}
  var d=document.createElement('div');d.id='amo';d.setAttribute('role','dialog');d.style.cssText='position:fixed;left:0;right:0;top:0;bottom:0;z-index:70;background:var(--bg);overflow:auto;padding:12px 16px 48px';
- d.innerHTML='<div style="display:flex;align-items:center;gap:10px;margin-bottom:8px"><button onclick="admClose()" aria-label="Close" style="border:1px solid var(--line);background:var(--card);border-radius:12px;padding:6px 16px;font-size:22px;font-weight:800">‹</button><b style="font-size:20px">🛡️ '+T('रिपोर्ट','Reports')+'</b><button onclick="admLoad()" aria-label="Refresh" style="margin-left:auto;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:6px 16px;font-size:20px;font-weight:800">↻</button></div><p class="muted" id="amu" style="word-break:break-all"></p><div id="aml"><p class="muted">...</p></div>';
+ d.innerHTML='<div style="display:flex;align-items:center;gap:10px;margin-bottom:8px"><button onclick="admClose()" aria-label="Close" style="border:1px solid var(--line);background:var(--card);border-radius:12px;padding:6px 16px;font-size:22px;font-weight:800">‹</button><b style="font-size:20px">🛡️ '+T('रिपोर्ट','Reports')+'</b><button onclick="admLoad()" aria-label="Refresh" style="margin-left:auto;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:6px 16px;font-size:20px;font-weight:800">↻</button></div><p class="muted" id="amu" style="word-break:break-all"></p><div class="card"><b>'+T('बैन किए गए यूज़र','Banned users')+'</b><div style="display:flex;gap:6px;margin:8px 0"><input id="ubi" placeholder="UID" style="flex:1;min-width:0"><button class="btn" style="margin:0" onclick="admUnbanIn()">'+T('अनबैन','Unban')+'</button></div><div id="amb" class="muted">...</div></div><div id="aml"><p class="muted">...</p></div>';
  document.body.appendChild(d);document.body.style.overflow='hidden';admLoad()}
 function admLoad(){var l=document.getElementById('aml'),u=document.getElementById('amu'),a=window.GYX&&GYX.au&&GYX.au();if(!l||!isAdmin())return;
- if(u)u.textContent='Admin UID: '+(a?a.uid:'-');l.innerHTML='<p class="muted">...</p>';
+ if(u)u.textContent='Admin UID: '+(a?a.uid:'-');l.innerHTML='<p class="muted">...</p>';admBans();
  pcFb('GET',undefined,'!reports','orderBy='+encodeURIComponent('"ts"')+'&limitToLast=30').then(function(r){
   if(r&&r.error){l.innerHTML='<div class="card"><b>⚠️ '+esc(r.error)+'</b><p class="muted">'+T('Firebase rules में एडमिन को /reports पढ़ने की अनुमति जोड़ें।','Add the admin read rule for /reports in Firebase rules.')+'</p></div>';return}
   ADM.list=r||{};var ks=Object.keys(ADM.list).sort(function(x,y){return (ADM.list[y].ts||0)-(ADM.list[x].ts||0)});
@@ -2846,6 +2846,17 @@ function admLoad(){var l=document.getElementById('aml'),u=document.getElementByI
    +(x.c&&x.k?'<button class="btn ghost" data-k="'+esc(k)+'" onclick="admMsg(this.dataset.k)">🗑️ '+T('मैसेज हटाएँ','Delete message')+'</button>':'')
    +'<button class="btn ghost" data-k="'+esc(k)+'" onclick="admDel(this.dataset.k)">✓ '+T('रिपोर्ट बंद करें','Dismiss report')+'</button></div>'}).join('')
  }).catch(function(){l.innerHTML='<div class="card"><p class="muted">'+T('नेटवर्क एरर','Network error')+'</p></div>'})}
+function admBans(){var b=document.getElementById('amb');if(!b||!isAdmin())return;
+ pcFb('GET',undefined,'!bans').then(function(r){var b2=document.getElementById('amb');if(!b2)return;
+  if(r&&r.error){b2.textContent=T('सूची नहीं खुली (UID ऊपर डालकर अनबैन करें)','Cannot list (type the UID above to unban)');return}
+  var ks=r&&typeof r==='object'?Object.keys(r).filter(function(k){return r[k]===true}):[];
+  if(!ks.length){b2.textContent=T('कोई बैन नहीं है।','No banned users.');return}
+  b2.innerHTML=ks.map(function(k){return '<div style="display:flex;align-items:center;gap:6px;margin:4px 0"><span style="flex:1;min-width:0;word-break:break-all;font-size:12px">'+esc(k)+'</span><button class="lang" data-u="'+esc(k)+'" onclick="admUnban(this.dataset.u)">'+T('अनबैन','Unban')+'</button></div>'}).join('')
+ }).catch(function(){var b2=document.getElementById('amb');if(b2)b2.textContent=T('नेटवर्क एरर','Network error')})}
+function admUnban(u){u=String(u||'').trim();if(!u||!isAdmin())return;
+ if(!confirm(T('इस यूज़र को अनबैन करें?','Unban this user?')+'\n'+u))return;
+ admRes(pcFb('DELETE',undefined,'!bans/'+u)).then(function(ok){if(ok){note(T('यूज़र अनबैन हो गया','User unbanned'));admBans()}})}
+function admUnbanIn(){var i=document.getElementById('ubi');if(i){admUnban(i.value);i.value=''}}
 function admDone(k,msg){var e=document.getElementById('r_'+k);if(e&&e.remove)e.remove();delete ADM.list[k];note(msg)}
 function admRes(p,okm){return p.then(function(r){if(r&&r.error){note('⚠️ '+r.error);return false}return true}).catch(function(){note(T('नेटवर्क एरर','Network error'));return false})}
 function admBan(k){var x=ADM.list[k];if(!x||!x.f||!isAdmin())return;
