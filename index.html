@@ -1147,7 +1147,7 @@ try{PU=localStorage.getItem('gy_pcid')||Math.random().toString(36).slice(2,10);l
 function pcName(){var a=window.GYX&&GYX.au&&GYX.au();try{var n=(JSON.parse(localStorage.getItem('gy_prof')||'{}').nick||'').trim();if(n)return n}catch(e){window.gyLog&&gyLog('c:varnJSON.parseloca',e)}return(a&&a.name)||'Player'}
 function pcFb(m,b,p,q){var X=window.GYX;if(!X||!X.db)return Promise.reject(0);return X.aTok().then(function(t){if(!t)throw 0;var qs=['auth='+encodeURIComponent(t)];if(q)qs.push(q);var u=p.charAt(0)==='!'?p.slice(1):'ludo/'+p;return fetch(X.db+'/'+u+'.json?'+qs.join('&'),{method:m,body:b!==undefined?JSON.stringify(b):undefined}).then(function(r){return r.json()})})}
 function banPut(){var a=window.GYX&&GYX.au&&GYX.au();if(a)pcFb('PUT',true,'!bans/'+a.uid).catch(function(){})}
-var BG=0;function banGet(){var a=window.GYX&&GYX.au&&GYX.au();if(!a||BG===a.uid)return;BG=a.uid;pcFb('GET',undefined,'!bans/'+a.uid).then(function(r){if(r===true){banned=true;strikes=2;try{localStorage.setItem('gy_strikes',2)}catch(e){window.gyLog&&gyLog('c:localStorage.setIt',e)}render()}}).catch(function(){BG=0})}
+var BG=0;function banGet(){var a=window.GYX&&GYX.au&&GYX.au();if(!a||BG===a.uid)return;BG=a.uid;pcFb('GET',undefined,'!bans/'+a.uid).then(function(r){if(r===true){banned=true;strikes=2;try{localStorage.setItem('gy_strikes',2)}catch(e){window.gyLog&&gyLog('c:localStorage.setIt',e)}render()}else if(r===null&&banned){banned=false;strikes=0;try{localStorage.setItem('gy_strikes',0)}catch(e){}render()}}).catch(function(){BG=0})}
 function pcGet(){if(!PC.code||document.hidden||!document.getElementById('pcm'))return;var cut=Date.now()-PC_TTL,c=PC.code;
  pcFb('PUT',{n:String(pcName()).slice(0,14),ts:{'.sv':'timestamp'},seen:PC.seen||''},'PC'+c+'/p/'+PU).catch(function(){}).then(function(){return Promise.all([pcFb('GET',undefined,'PC'+c+'/m','orderBy='+encodeURIComponent('"$key"')+'&limitToLast=50'),pcFb('GET',undefined,'PC'+c+'/p').catch(function(){return null})])}).then(function(r){var o=r[0],p=r[1];if(c!==PC.code)return;if(p&&typeof p==='object'&&!p.error)PC.pres=p;var a=[];if(o&&typeof o==='object')Object.keys(o).forEach(function(k){var m=o[k];if(!m||typeof m!=='object')return;if(!(m.ts>cut)){pcFb('DELETE',undefined,'PC'+c+'/m/'+k).catch(function(){});return}m.k=k;a.push(m)});a.sort(function(x,y){return x.ts-y.ts});var sg=a.map(function(m){return m.k+'~'+(m.ed||0)}).join()+'|'+a.filter(function(m){return m.u===PU}).map(pcSt).join('');if(sg!==PC.sig){PC.idle=0;PC.sig=sg;PC.list=a;pcDraw()}else PC.idle=(PC.idle||0)+1}).catch(function(){})}
 function pcGetBg(){if((PC.idle||0)>5){PC.sk=!PC.sk;if(PC.sk)return}pcGet()}
@@ -1384,7 +1384,7 @@ function frDelAsk(){var ks=Object.keys(FRE.sel);if(!ks.length)return;if(!confirm
 function chat(){
   banGet();
   var h='';
-  if(banned)return h+'<p class="err">'+T('आपकी ID चैट से ब्लॉक कर दी गई है।','Your ID has been blocked from chat.')+'</p>';
+  if(banned){var bu=window.GYX&&GYX.au&&GYX.au();return h+'<p class="err">'+T('आपकी ID चैट से ब्लॉक कर दी गई है।','Your ID has been blocked from chat.')+'</p>'+(bu?'<p class="muted" style="word-break:break-all;font-size:12px">UID: '+esc2(bu.uid)+'</p>':'')}
   if(!(window.GYX&&GYX.au&&GYX.au()))return h+accCard(T('चैट के लिए लॉगिन करें।','Log in to use chat.'));
   if(CV==='saved')return pcSavedPage();
   if(CV==='friends'||CV==='add'){setTimeout(frLoad,60);return '<div id="frb">'+frHTML()+'</div>'}
@@ -2843,7 +2843,7 @@ function admLoad(){var l=document.getElementById('aml'),u=document.getElementByI
    +'<p style="word-break:break-word;margin:6px 0">'+(x.m?esc(x.m):'<i class="muted">(no text)</i>')+'</p>'+img+(x.aud?'<p class="muted">🎤 voice message</p>':'')
    +'<p class="muted" style="font-size:12px;word-break:break-all">'+T('रिपोर्ट किए गए का UID','Reported UID')+': '+esc(x.f||'—')+'<br>'+T('रिपोर्ट करने वाला','Reporter')+': '+esc(x.ru||x.by||'—')+'<br>Chat: '+esc(x.c||'—')+'</p>'
    +(x.f?'<button class="btn" style="background:#c62828;border-color:#c62828;color:#fff" data-k="'+esc(k)+'" onclick="admBan(this.dataset.k)">🚫 '+T('यूज़र को बैन करें','Ban user')+'</button>':'')
-   +(x.c&&x.k?'<button class="btn ghost" data-k="'+esc(k)+'" onclick="admMsg(this.dataset.k)">🗑️ '+T('मैसेज हटाएँ','Delete message')+'</button>':'')
+   +(x.f?'<button class="btn ghost" data-u="'+esc(x.f)+'" onclick="admUnban(this.dataset.u)">✅ '+T('अनबैन','Unban')+'</button>':'')+(x.c&&x.k?'<button class="btn ghost" data-k="'+esc(k)+'" onclick="admMsg(this.dataset.k)">🗑️ '+T('मैसेज हटाएँ','Delete message')+'</button>':'')
    +'<button class="btn ghost" data-k="'+esc(k)+'" onclick="admDel(this.dataset.k)">✓ '+T('रिपोर्ट बंद करें','Dismiss report')+'</button></div>'}).join('')
  }).catch(function(e){l.innerHTML='<div class="card"><p class="muted">'+T('नेटवर्क एरर','Network error')+' ('+esc(String(e&&e.message||e)).slice(0,80)+')</p></div>'})}
 function admBans(){var b=document.getElementById('amb');if(!b||!isAdmin())return;
