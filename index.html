@@ -1158,7 +1158,6 @@ function pcDraw(){var d=document.getElementById('pcm');if(!d)return;var h='',mx=
   +(m.m?'<br>'+esc2(m.m):'')
   +(m.img&&/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(m.img)?'<br><img src="'+m.img+'" style="max-width:100%;border-radius:10px;margin-top:6px">':'')
   +(m.aud&&REAUD.test(m.aud)?'<div onclick="event.stopPropagation()"><audio controls preload="none" src="'+m.aud+'" style="width:100%;margin-top:6px"></audio></div>':'')
-  +(mine?'':'<br><button class="lang" onclick="event.stopPropagation();pcRep('+i+')">'+T('रिपोर्ट','Report')+'</button> <button class="lang" onclick="event.stopPropagation();pcBlk('+i+')">'+T('ब्लॉक','Block')+'</button>')
   +'<div style="display:flex;justify-content:flex-end;align-items:center;gap:6px;font-size:12px;margin-top:2px">'+(m.ed?'<span style="opacity:.6">'+T('संपादित','edited')+'</span>':'')+'<span style="opacity:.6">'+pcTm(m.ts)+'</span>'+(mine?pcTick(pcSt(m)):'')+'</div></div>'});
  if(mx>(PC.seen||''))PC.seen=mx;
  var ub='';Object.keys(blocked).forEach(function(u,ix){if(PC.list.some(function(m){return (m.u||m.n)===u}))ub+='<p class="muted" style="margin:4px 0">'+esc2(blocked[u]===true?u:blocked[u])+' '+T('ब्लॉक है','is blocked')+' <button class="lang" onclick="unb('+ix+')">'+T('अनब्लॉक','Unblock')+'</button></p>'});d.innerHTML=ub+(h||'<p class="muted">'+T('अभी कोई संदेश नहीं।','No messages yet.')+'</p>');if(nb)d.scrollTop=9e9}
@@ -1223,6 +1222,7 @@ function pcMenu(i){var m=PC.list[i];if(!m||document.getElementById('pcmenu'))ret
  if(mine)b.push(['🗑',T('हटाएँ','Delete'),'pcDel('+i+')']);
  if(txt)b.push(['📋',T('कॉपी करें','Copy'),'pcCopy('+i+')'],['⭐',T('सेव करें','Save'),'pcSave('+i+')']);
  if(ed)b.push(['✏️',T('संदेश एडिट करें','Edit message'),'pcEdit('+i+')']);
+ if(!mine)b.push(['🚩',T('रिपोर्ट','Report'),'pcRep('+i+')'],['🚫',T('ब्लॉक','Block'),'pcBlk('+i+')']);
  pcPush();var o=document.createElement('div');o.id='pcmenu';o.style.cssText='position:fixed;left:0;right:0;top:0;bottom:0;z-index:100;background:rgba(0,0,0,.5);display:flex;align-items:flex-end';
  o.onclick=function(e){if(e.target===o)pcMenuClose()};
  o.innerHTML='<div style="background:var(--card);color:var(--ink);width:100%;border-radius:18px 18px 0 0;padding:12px 16px calc(16px + env(safe-area-inset-bottom,0px));box-shadow:0 -4px 16px rgba(0,0,0,.3)"><div class="muted" style="text-align:center;margin-bottom:8px;font-size:14px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis">'+esc2((m.m||(m.aud?'🎤 Voice':'📷 Photo')).slice(0,60))+'</div>'+b.map(function(x){return '<button class="btn ghost" style="text-align:left;margin:6px 0;border-radius:12px;font-size:17px" onclick="pcMenuClose();'+x[2]+'">'+x[0]+'&nbsp; '+x[1]+'</button>'}).join('')+'</div>';
@@ -1377,6 +1377,17 @@ function gyWatch(u){var o=(FR.live||{})[u];if(!o)return;
 var FRE={on:0,sel:{}};
 function frEditTog(){FRE.on=FRE.on?0:1;FRE.sel={};frShow()}
 function frPick(u){if(FRE.sel[u])delete FRE.sel[u];else FRE.sel[u]=1;frShow()}
+function pzClose(){var o=document.getElementById('pzoom');if(o&&o.parentNode)o.parentNode.removeChild(o)}
+function pzOpen(src){pzClose();var o=document.createElement('div');o.id='pzoom';
+ o.style.cssText='position:fixed;left:0;right:0;top:0;bottom:0;z-index:200;background:rgba(0,0,0,.92);overflow:auto;display:flex;align-items:center;justify-content:center;-webkit-overflow-scrolling:touch';
+ var im=document.createElement('img');im.alt='';im.src=src;var big=0;
+ im.style.cssText='max-width:96vw;max-height:90vh;object-fit:contain;border-radius:10px;margin:auto';
+ im.onclick=function(e){e.stopPropagation();big=!big;if(big){im.style.maxWidth='none';im.style.maxHeight='none';im.style.width='220vw';im.style.height='auto'}else{im.style.maxWidth='96vw';im.style.maxHeight='90vh';im.style.width='';im.style.height=''}};
+ var x=document.createElement('button');x.textContent='\u2715';x.setAttribute('aria-label','Close');x.style.cssText='position:fixed;top:14px;right:14px;z-index:201;width:42px;height:42px;border-radius:50%;border:0;background:rgba(255,255,255,.2);color:#fff;font-size:22px;font-weight:800';
+ x.onclick=function(e){e.stopPropagation();pzClose()};o.onclick=pzClose;o.appendChild(im);o.appendChild(x);document.body.appendChild(o)}
+document.addEventListener('click',function(e){var t=e.target;if(!t||t.tagName!=='IMG'||document.getElementById('pzoom'))return;
+ if(t.closest&&t.closest('#pcm,#pcprof')&&/^(data:image\/|https?:)/.test(t.src||'')){e.stopPropagation();e.preventDefault();pzOpen(t.src)}},true);
+
 function frDelAsk(){var ks=Object.keys(FRE.sel);if(!ks.length)return;if(!confirm(T(ks.length+' दोस्त हटाएँ?',"Remove "+ks.length+" friend(s)?")))return;
  var me=frMe();if(!me)return;
  Promise.all(ks.map(function(u){return Promise.all([pcFb('DELETE',undefined,'FL/'+me+'/'+u),pcFb('DELETE',undefined,'FL/'+u+'/'+me)])})).then(function(){
