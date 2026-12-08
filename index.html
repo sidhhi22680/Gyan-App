@@ -129,7 +129,7 @@ details.hd[open]>summary{border-bottom-left-radius:0;border-bottom-right-radius:
 .gzch{display:grid;grid-template-columns:repeat(4,18px);gap:2px}.gzch i{height:18px;background:#1b2a52;border-radius:3px;font-style:normal;font-size:15px;font-weight:700;text-align:center;line-height:18px;color:#fff}
 body.kb nav{display:none}
 /* ===== smart floating bottom dock ===== */
-main{padding-bottom:112px!important}
+main{padding-bottom:112px!important}body.gmopen nav#nav{display:none!important}body.gmopen main{padding-bottom:calc(16px + env(safe-area-inset-bottom,0px))!important}
 nav#nav{left:10px!important;right:10px!important;bottom:calc(8px + env(safe-area-inset-bottom,0px))!important;padding:11px 4px 6px!important;gap:2px;border-radius:26px;border:1px solid rgba(255,255,255,.16)!important;background:radial-gradient(120% 140% at 15% 0%,rgba(255,255,255,.16),transparent 55%),linear-gradient(160deg,#4f1585 0%,#2a0a47 100%)!important;box-shadow:0 12px 30px rgba(20,0,50,.55),inset 0 1px 0 rgba(255,255,255,.22);overflow:visible}
 nav#nav button{position:relative;flex:1 1 0!important;min-width:0;display:block;padding:2px 1px 3px!important;border-radius:18px;text-align:center;font-size:10.5px!important;font-weight:700!important;line-height:1.15!important;color:rgba(255,255,255,.74)!important;-webkit-tap-highlight-color:transparent;transition:color .2s}
 nav#nav button span{display:flex!important;align-items:center;justify-content:center;width:40px;height:40px;margin:0 auto 3px;border-radius:15px;font-size:21px!important;background:rgba(255,255,255,.09);transition:transform .22s cubic-bezier(.3,1.6,.5,1),background .2s,box-shadow .2s}
@@ -1492,7 +1492,7 @@ function gyCeleb(o){var D=document;o=o||{};
  var old=D.getElementById('gycel');if(old&&old._close)old._close();
  var ov=D.createElement('div');ov.id='gycel';if(!o.box)ov.className='nb';ov.style.setProperty('--wc',o.color||'#ffd54a');
  var tms=[],ivs=[];function T(f,ms){tms.push(setTimeout(f,ms))}
- function close(){tms.forEach(clearTimeout);ivs.forEach(clearInterval);ov.remove()}ov._close=close;
+ function close(){tms.forEach(clearTimeout);ivs.forEach(clearInterval);ov.remove();if(o.done){var f=o.done;o.done=null;try{f()}catch(e){window.gyLog&&gyLog('c:celebdone',e)}}}ov._close=close;
  if(o.box){var bx=D.createElement('div');bx.className='cbox';var tr=D.createElement('div');tr.className='tro';tr.textContent='🏆';var h=D.createElement('h2');h.textContent='🎉 '+(o.title||'')+' 🎉';var p=D.createElement('p');p.textContent=o.sub||'';var bt=D.createElement('button');bt.textContent=o.ok||'OK';bt.onclick=close;bx.appendChild(tr);bx.appendChild(h);bx.appendChild(p);bx.appendChild(bt);ov.appendChild(bx)}
  var cols=['#ff4d6d','#ffd23f','#3bceac','#4cc9f0','#b388ff','#ff9f1c','#7bd493','#ffffff'],i;
  for(i=0;i<110;i++){var c=D.createElement('i');c.className='cf';var sz=6+Math.random()*8;c.style.cssText='left:'+(Math.random()*100)+'%;width:'+sz+'px;height:'+(sz*(.5+Math.random()))+'px;background:'+cols[i%cols.length]+';animation-duration:'+(2.4+Math.random()*2.6)+'s;animation-delay:'+(Math.random()*1.8)+'s;--dx:'+((Math.random()-.5)*160)+'px;--rot:'+((Math.random()-.5)*1440)+'deg';ov.appendChild(c)}
@@ -1508,7 +1508,7 @@ function gyCeleb(o){var D=document;o=o||{};
  balloon();balloon();var bn=0,bI=setInterval(function(){balloon();balloon();if(++bn>=9)clearInterval(bI)},650);ivs.push(bI);
  T(close,14500);try{o.fan&&o.fan()}catch(e){window.gyLog&&gyLog('c:o.fano.fan',e)}}window.gyCeleb=gyCeleb;
 function celeb(){var WC={red:'#6fa0ff',green:'#ff6b73',yellow:'#5fe07f',blue:'#ffd54a'},w=G.win,nm=NM[w][lang==='h'?1:0]+(G.names&&G.names[w]?' ('+G.names[w]+')':'');
- gyCeleb({box:1,title:nm+tt(' जीत गया!',' wins!'),sub:tt('बहुत बधाई हो! शानदार खेल 👏','Congratulations! What a game 👏'),ok:tt('ठीक है','OK'),color:WC[w],pop:function(){if(SND){tik(1);tone(0,240,.07,.12)}},fan:function(){if(SND){[523,659,784,1047,784,1047,1319].forEach(function(f,k){tone(k*.16,f,.3,.12)});tone(1.2,1568,.7,.1)}}})}
+ var g0=G;gyCeleb({done:function(){if(G!==g0)return;try{if(G&&G.mode==='online')window.LudoGame.exit()}catch(e){}if(window.ludoBack)window.ludoBack()},box:1,title:nm+tt(' जीत गया!',' wins!'),sub:tt('बहुत बधाई हो! शानदार खेल 👏','Congratulations! What a game 👏'),ok:tt('ठीक है','OK'),color:WC[w],pop:function(){if(SND){tik(1);tone(0,240,.07,.12)}},fan:function(){if(SND){[523,659,784,1047,784,1047,1319].forEach(function(f,k){tone(k*.16,f,.3,.12)});tone(1.2,1568,.7,.1)}}})}
 function ghV(c,i){var s=G.t[c][i];if(s<0)return(G.d===6||qv().indexOf(6)>=0)?6:0;if(s+G.d<=56)return G.d;var f=0;qv().forEach(function(v){if(!f&&s+v<=56)f=v});return f}
 function sfx(n){if(!SND)return;rattle();setTimeout(function(){say(n)},450)}
 function ping(){if(SND){tone(0,740,.18,.08);tone(.16,988,.22,.08)}}
@@ -1640,7 +1640,7 @@ function capFx(vic){if(!vic||!vic.length)return;var keys=vic.map(function(v){ret
   setTimeout(function(){var ch=0;keys.forEach(function(k){if(CAPH[k]){delete CAPH[k];ch=1}});if(ch&&G)draw()},9000)}
  catch(e){window.gyLog&&gyLog('c:capFx',e);keys.forEach(function(k){delete CAPH[k]});if(G)try{draw()}catch(x){}}}
 function stepAnim(c,i,from,to,cb){if(from<0||to-from<1){G.t[c][i]=to;draw();tik(1);setTimeout(function(){tik(0)},200);if(from<0){setTimeout(cb,Math.round(450*LDSPD))}else cb();return}
- (function st(k){if(!G){return}G.t[c][i]=from+k;draw();tik(from+k>=to);if(from+k>=to){cb();return}setTimeout(function(){st(k+1)},Math.round(200*LDSPD*((from+k)<6?1.3:1)))})(1)}
+ (function st(k){if(!G){return}G.t[c][i]=from+k;draw();tik(from+k>=to);if(from+k>=to){cb();return}setTimeout(function(){st(k+1)},Math.round(200*LDSPD))})(1)}
 function fb(m,b){return aTok().then(function(t){return fetch(FIREBASE_DB_URL+'/ludo/'+G.code+'.json'+(t?'?auth='+encodeURIComponent(t):''),{method:m,cache:'no-store',body:b?JSON.stringify(b):undefined}).then(function(r){return r.json()})})}
 var CP=0;function fbc(m,b){return aTok().then(function(t){return fetch(FIREBASE_DB_URL+'/ludo/'+G.code+'/chat.json'+(t?'?auth='+encodeURIComponent(t):''),{method:m,cache:'no-store',body:b?JSON.stringify(b):undefined}).then(function(r){return r.json()})})}
 var SV=0,SD=0;function save(){G.ver++;if(G.mode!=='online')return;SD=1;if(!SV)flush()}
@@ -1726,7 +1726,7 @@ var L=window.LudoGame={ctx:function(g,m){G=g;me=m},vstop:function(){vStop()},
   G.rolled=true;save();draw();L.chk()},
   chk:function(){if(!G||G.win)return;var c=cur(),u=usab(c);if(!u.length){setTimeout(function(){L.nx()},450);return}
    if(u.indexOf(G.d)<0){G.d=u[0];save()}draw();
-   if(u.length===1){G.d=u[0];var l=movList(c);if(l.length===1||l.every(function(i){return G.t[c][i]===G.t[c][l[0]]}))setTimeout(function(){L.mv(c,l[0])},G.mode==='online'?1000:150)}},
+   if(u.length===1){G.d=u[0];var l=movList(c);if(l.length===1||l.every(function(i){return G.t[c][i]===G.t[c][l[0]]}))setTimeout(function(){L.mv(c,l[0])},450)}},
   pv:function(v){if(!G||!G.rolled||G.win||!mine()||MV)return;if(qv().indexOf(v)<0)return;if(usab(cur()).indexOf(v)<0)return;G.d=v;save();draw()},
   nx:function(){if(!G||G.win)return;var c=cur();if(qv().length&&usab(c).length){if(G.xe){G.xe=0;G.rolled=false;save();draw();note(tt('बोनस चाल मिली! पहले पासा फेंकें, होल्ड किए अंक बचे हुए हैं','Bonus roll! Roll first, your held numbers are saved'));return}G.rolled=true;save();draw();L.chk();return}
    G.q='';G.rolled=false;if(G.xe){G.xe=0}else{G.turn=(G.turn+1)%G.pl.length}save();draw()},
@@ -1744,7 +1744,7 @@ var BN=['Ananya','Riya','Pooja','Neha','Kavya','Simran','Divya','Sneha','Isha','
 function botName(used){var a=BN.filter(function(n){return(used||[]).indexOf(n)<0});return a[Math.floor(Math.random()*a.length)]||'Ananya'}
 // ---------- Ludo bot (host की तरफ़ से चलता है) ----------
 var BI=null,bdue=0;
-function startBots(){clearInterval(BI);BI=setInterval(botTick,1000)}
+function startBots(){clearInterval(BI);BI=setInterval(botTick,200)}
 function botJoin(){if(!G||G.mode!=='online'||G.win)return;var cap=G.cap||2;if(G.pl.length>=cap)return;G.bots=G.bots||{};var cc=cur(),used=[pname];COL.forEach(function(c){if(G.names[c])used.push(G.names[c])});(cap===2?['yellow']:['yellow','green','blue']).forEach(function(c){if(G.pl.length<cap&&G.pl.indexOf(c)<0){var n=botName(used);used.push(n);G.pl.push(c);G.names[c]=n;G.bots[c]=1}});G.pl.sort(function(a,b){return COL.indexOf(a)-COL.indexOf(b)});G.turn=G.pl.indexOf(cc);save();draw()}
 function bs(c,i,v){var s0=G.t[c][i],ns=s0<0?0:s0+v,sc=ns*.3;if(s0<0)sc+=50;if(ns===56)sc+=90;else if(ns>50)sc+=20;
  if(ns<=50){var a=ab(c,ns),safe=SAFE.indexOf(a)>=0;
@@ -1754,13 +1754,14 @@ function bs(c,i,v){var s0=G.t[c][i],ns=s0<0?0:s0+v,sc=ns*.3;if(s0<0)sc+=50;if(ns
  return sc}
 function botMove(c){var best=null,sv=G.d;usab(c).forEach(function(v){G.d=v;movList(c).forEach(function(i){var sc=bs(c,i,v)+Math.random()*30;if(!best||sc>best.s)best={v:v,i:i,s:sc}})});if(!best){G.d=sv;return}G.d=best.v;L.mv(c,best.i)}
 function botTick(){if(!G||!((G.mode==='online'&&me==='red')||(G.mode==='offline'&&G.vsBot))||!G.bots||G.win||MV||RL)return;var c=cur();if(!G.bots[c]){bdue=0;return}
- if(!bdue){bdue=Date.now()+1300+Math.random()*2200;return}if(Date.now()<bdue)return;bdue=0;
+ if(!bdue){bdue=Date.now()+(G.rolled?600:900);return}if(Date.now()<bdue)return;bdue=0;
  BT=c;try{if(!G.rolled){RV=bdie();rattle();flash(RV);RL=1;setTimeout(function(){RL=0;BT=c;try{L.roll2()}finally{BT=null}},520)}else botMove(c)}finally{BT=null}}
 window.GYX={bn:botName,aTok:aTok,au:function(){return AU},db:FIREBASE_DB_URL,key:FIREBASE_API_KEY,clr:function(){AU=null;pname='Player';aSave()},needAuth:false,tt:tt,esc:esc,authUI:authUI,am:function(){return AM},tone:tone,ac:ac,snd:function(){return SND}};
 var GOPEN=0;
-window.ludoOpen=function(v){try{history.pushState({},'')}catch(e){window.gyLog&&gyLog('c:history.pushState',e)}GOPEN=v;window.scrollTo(0,0);render()};
+/* Ludo khulte waqt screen on rahe (Wake Lock) */var LWL=null;function lwOn(){try{if(GOPEN!==1||LWL||!navigator.wakeLock||document.visibilityState!=='visible')return;navigator.wakeLock.request('screen').then(function(l){if(GOPEN!==1){l.release().catch(function(){});return}LWL=l;l.addEventListener('release',function(){if(LWL===l)LWL=null})}).catch(function(){})}catch(e){}}function lwOff(){try{if(LWL){var l=LWL;LWL=null;l.release().catch(function(){})}}catch(e){}}document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')lwOn()});
+window.ludoOpen=function(v){try{history.pushState({},'')}catch(e){window.gyLog&&gyLog('c:history.pushState',e)}GOPEN=v;window.scrollTo(0,0);render();if(v===1)lwOn();else lwOff()};
 window.ludoIsOpen=function(){return GOPEN};
-window.ludoBack=function(){try{var cf=document.getElementById('chessf');if(cf&&cf.contentWindow&&cf.contentWindow.leaveNow)cf.contentWindow.leaveNow()}catch(e){window.gyLog&&gyLog('c:varcfdocument.getE',e)}window.jackExit&&window.jackExit();window.sitaraExit&&window.sitaraExit();clearInterval(BI);vStop();clearInterval(poll);G=null;SPEC=0;SP=[];window.gyLive&&window.gyLive.clear();GOPEN=0;window.scrollTo(0,0);render()};
+window.ludoBack=function(){try{var cf=document.getElementById('chessf');if(cf&&cf.contentWindow&&cf.contentWindow.leaveNow)cf.contentWindow.leaveNow()}catch(e){window.gyLog&&gyLog('c:varcfdocument.getE',e)}window.jackExit&&window.jackExit();window.sitaraExit&&window.sitaraExit();clearInterval(BI);vStop();clearInterval(poll);G=null;SPEC=0;SP=[];window.gyLive&&window.gyLive.clear();GOPEN=0;lwOff();window.scrollTo(0,0);render()};
 window.ludoView=function(){
  if(GOPEN===2)return window.jackView();
  if(GOPEN===3)return window.sitaraView();
@@ -2953,6 +2954,9 @@ function admPoll(){if(!isMod()||navigator.onLine===false||ADM.pb)return;ADM.pb=1
 /* har 60 sec + app wapas khulte hi + net wapas aate hi / every 60s, on app resume and when back online */
 setInterval(admPoll,60000);setTimeout(admPoll,6000);
 /* ===== 24 ghante purane ludo rooms/chat ki safai (sirf admin ke phone se) / 24-hour clean-up of old rooms and chats (runs from the admin device) ===== */
+/* esc pehle define hi nahi tha, isliye admin ke reports/coins/errors "Network error" dete the / esc was missing in this scope, which broke every admin list */
+function esc(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+if(!window.esc)window.esc=esc;
 var GRC={b:0};
 function gyPfx(t){var C='-0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ_abcdefghijklmnopqrstuvwxyz',s='';for(var i=0;i<8;i++){s=C.charAt(t%64)+s;t=Math.floor(t/64)}return s}
 function gyPcClean(k,cut,pf,st){
@@ -3526,7 +3530,7 @@ function render(){
  var m=MODULES.filter(function(x){return x.id===tab})[0];
  try{var cf0=document.getElementById('chessf');if(cf0&&tab!=='chess'&&cf0.contentWindow&&cf0.contentWindow.leaveNow)cf0.contentWindow.leaveNow()}catch(e){window.gyLog&&gyLog('c:varcf0document.get',e)} document.getElementById('app').innerHTML=subBar()+m.view();if(tab==='games')ludoAfter();if(tab==='chess')chessAfter();if(tab==='typing')typAfter();else typNavFix();if(tab==='chat')pcDraw();if(tab==='exam')exAfter();else exStop();
  var live=tab==='quiz'&&S.qs&&S.qs.length&&!S.done&&!S.locked;if(live){if(!TM){left=40;TM=setInterval(tick,1000)}}else{clearInterval(TM);TM=null;left=40}
- var pg2=(tab==='more'||SUBT.indexOf(tab)>=0),ms=MODULES.filter(function(x){return pg2?!!x.sub:!x.sub}),nb=ms.map(function(x){return '<button class="'+(x.id===tab?'on':'')+'" onclick="go(\''+x.id+'\')"><span>'+x.icon+'</span>'+(lang==='h'?x.t[0]:x.t[1])+'</button>'}).join('');if(pg2)nb+='<button onclick="go(\'quiz\')"><span>‹</span>'+(lang==='h'?'वापस':'Back')+'</button>';document.getElementById('nav').innerHTML=nb;frBadge()}
+ var pg2=(tab==='more'||SUBT.indexOf(tab)>=0),ms=MODULES.filter(function(x){return pg2?!!x.sub:!x.sub}),nb=ms.map(function(x){return '<button class="'+(x.id===tab?'on':'')+'" onclick="go(\''+x.id+'\')"><span>'+x.icon+'</span>'+(lang==='h'?x.t[0]:x.t[1])+'</button>'}).join('');if(pg2)nb+='<button onclick="go(\'quiz\')"><span>‹</span>'+(lang==='h'?'वापस':'Back')+'</button>';document.getElementById('nav').innerHTML=nb;try{document.body.classList.toggle('gmopen',tab==='games'&&!!(window.ludoIsOpen&&window.ludoIsOpen()))}catch(e){}frBadge()}
 function go(id){if(id==='more')id='games';try{if(tab==='typing'&&id!=='typing')typStop()}catch(e){window.gyLog&&gyLog('c:iftabtypingidtypin',e)}try{if(tab==='v1'&&id!=='v1'&&window.v1Left)window.v1Left();if(id==='v1'&&tab!=='v1'&&window.v1Enter)window.v1Enter()}catch(e){window.gyLog&&gyLog('c:iftabv1idv1window.',e)}if(id!==tab){try{history.pushState({},'')}catch(e){window.gyLog&&gyLog('c:history.pushState',e)}}tab=id;chatErr='';if(id!=='chat'){clearInterval(PC.poll);PC.poll=null;CV='main';if(VC.on)vcStop(0)}render()}
 window.onpopstate=function(){if(LQ){LQ=null;render();return}if(P&&!P.done){pExitAsk()}else if(P&&P.done){pClose()}else if(S.qs&&S.qs.length&&!S.done){quitAsk()}else if(S.qs&&S.qs.length){menu()}else if(tab==='pp'&&PPO){PPO=null;render()}else if(NAV.v){navBack()}else if(tab==='games'&&window.ludoIsOpen&&window.ludoIsOpen()){window.ludoBack()}else if(SUBT.indexOf(tab)>=0){tab='quiz';render()}else if(tab!=='quiz'){tab='quiz';render()}};
 document.getElementById('lg').onclick=function(){};
