@@ -61,7 +61,11 @@ nav ul{padding-left:1.2rem;margin:.5rem 0}
 <tr><td>Content you provide</td><td>Display name, room codes and chat messages you type</td><td>Optional</td><td>Provide the app features you request</td></tr>
 <tr><td>Leaderboard data</td><td>Display name, chosen avatar, quiz/game score and time of last update, linked to your User ID</td><td>Only if you are logged in and play</td><td>Show the leaderboard</td></tr>
 <tr><td>Device and log data</td><td>IP address and basic connection data, received by our service provider (Google Firebase) when you log in or play online</td><td>Automatic</td><td>Security and keeping the service running</td></tr>
-<tr><td>Online game data</td><td>Room code, game moves, chat messages, and the reports and blocks you make</td><td>Only for online play</td><td>Run multiplayer games, moderation and safety</td></tr><tr><td>Voice</td><td>Short voice messages (up to 15 seconds) that you record after you allow the microphone. They are saved with the chat messages and shown only to the people in that room</td><td>Optional</td><td>Voice messages between players</td></tr>
+<tr><td>Online game data</td><td>Room code, game moves, chat messages (including spectator chat), and the reports and blocks you make</td><td>Only for online play</td><td>Run multiplayer games, moderation and safety</td></tr><tr><td>Voice</td><td>Short voice messages (up to 15 seconds) that you record after you allow the microphone. They are saved with the chat messages and shown only to the people in that room</td><td>Optional</td><td>Voice messages between players</td></tr>
+<tr><td>Live voice chat</td><td>If you join a live voice call in an online game, your voice is sent between the players in that room using a peer-to-peer connection (WebRTC). We do not record or store the audio. To set up the call, connection details that include IP addresses pass through Firebase and Google’s STUN servers, and other players in the call may be able to see your IP address</td><td>Optional</td><td>Voice calls between players</td></tr>
+<tr><td>Friends and requests</td><td>Your friend ID (for example GY12345), display name, avatar, your friend list, and friend requests you send or receive</td><td>Optional, only if you are logged in and use friends</td><td>Add friends, private chat and friend request alerts</td></tr>
+<tr><td>Live status</td><td>While you play online, the game you are in, its room code and your display name, so that friends and other logged-in players can find and watch your game</td><td>Automatic while you play online</td><td>Let friends join or watch a game</td></tr>
+<tr><td>Reports you make</td><td>When you report a message, we save the message text, any photo or voice message that was reported, the room code, and the User IDs of the reporter and the reported player</td><td>Only if you report</td><td>Moderation and keeping players safe</td></tr>
 <tr><td>Support requests</td><td>Name, phone or email, User ID and your message, sent by email or inside the App when you use Help</td><td>Optional</td><td>Reply to your problem</td></tr>
 <tr><td>Photos in chat</td><td>A photo you choose to send in a chat room. It is shown to the people in that room. If automatic photo checking is switched on, it is first checked for unsafe content by Google Cloud Vision</td><td>Optional</td><td>Share photos safely and prevent abuse</td></tr>
 <tr><td>Profile photo</td><td>A photo you choose as your profile picture. It is resized and shown to other players next to your name</td><td>Optional</td><td>Show your profile to other players</td></tr>
@@ -95,10 +99,11 @@ nav ul{padding-left:1.2rem;margin:.5rem 0}
 <li><strong>Business transfers</strong>, such as a merger or acquisition, with notice to you.</li>
 <li><strong>With your consent</strong> or at your direction.</li>
 </ul>
-<p>Other players can see your display name, avatar and score on the leaderboard, and your display name and chat messages in games you join.</p>
+<p>Other players can see your display name, avatar and score on the leaderboard, your display name and chat messages in games you join, and your display name, avatar and friend ID if you add or are added as a friend. Your live status (see above) can be seen by friends and by other logged-in players who know your User ID.</p>
 <p>Third-party services used in the App:</p>
 <ul>
 <li>Google Firebase (Authentication and Realtime Database) — <a href="https://firebase.google.com/support/privacy">firebase.google.com/support/privacy</a></li>
+<li>Google STUN servers (help live voice calls connect; your IP address is visible to them) — <a href="https://policies.google.com/privacy">policies.google.com/privacy</a></li>
 <li>Google Fonts — <a href="https://policies.google.com/privacy">policies.google.com/privacy</a></li>
 <li>Google Cloud Vision (checks chat photos for unsafe content, only if automatic photo checking is switched on) — <a href="https://cloud.google.com/terms/cloud-privacy-notice">cloud.google.com/terms/cloud-privacy-notice</a></li>
 </ul>
@@ -108,25 +113,27 @@ nav ul{padding-left:1.2rem;margin:.5rem 0}
 <h2 id="perms">4. App permissions</h2>
 <p>The App requests a permission only when the related feature is used, and you can deny or revoke it in your device settings. Some features may stop working without it.</p>
 <ul>
-<li>Microphone — only to record voice messages in online games. A voice message is saved with the chat messages and shown to the people in that room.</li>
-<li>Notifications — optional; the App may ask to show an alert for a new friend request. You can deny it and everything else still works.</li>
+<li>Microphone — only to record voice messages or to join a live voice call in online games. A voice message is saved with the chat messages and shown to the people in that room; live call audio is not recorded or stored by us.</li>
+<li>Notifications — optional; the App may ask to show an alert for a new friend request or a new private message. You can deny it and everything else still works.</li>
 <li>The App does not request camera, location, contacts or advertising ID permissions. Photos are chosen through your phone’s own photo picker, so the App does not need access to your gallery.</li>
 </ul>
 
 <h2 id="retention">5. Retention and deletion</h2>
-<p>Chat messages, photos and voice messages stop being shown in a room after 48 hours; copies may stay in our database until they are deleted as described below.</p>
+<p>Chat messages, photos and voice messages stop being shown in a room after 24 hours. Game rooms (Ludo, Jackaroo, Quiz 1v1), their chats and voice-call set-up data, and chat rooms with no activity are deleted by our regular clean-up about 24 hours after the last activity.</p>
+<p>The clean-up of the short-lived records listed below runs regularly from our admin tool. We aim to delete them within the stated time, but a deletion can be delayed by a few days.</p>
 <p>We keep your data only as long as your account is active or as needed to provide the App, meet legal duties, resolve disputes, and enforce agreements. When it is no longer needed, we delete or anonymize it.</p>
 <h3>How long we keep data</h3>
 <ul>
-<li>Error reports: deleted automatically after 30 days.</li>
-<li>Reports and support requests: deleted automatically after 45 days.</li>
-<li>Daily active lists and section usage counts: deleted automatically after 60 days.</li>
-<li>Ban history: deleted automatically after 90 days.</li>
-<li>Account, leaderboard, profile photo, coin backup and activity status: kept until you delete your account.</li>
+<li>Game rooms, room chats, messages, photos, voice messages and live status: deleted after about 24 hours.</li>
+<li>Error reports: deleted after about 30 days.</li>
+<li>Reports (including the reported photo or voice message) and support requests: deleted after about 45 days.</li>
+<li>Daily active lists and section usage counts: deleted after about 60 days.</li>
+<li>Ban history: deleted after about 90 days.</li>
+<li>Account, leaderboard, profile photo, coin backup, activity status, friend ID and friend list: kept until you delete your account.</li>
 </ul>
 <h3>How to delete your account and data</h3>
 <ul>
-<li><strong>In the App:</strong> open the ⋮ menu → Help &amp; Support → Delete account, enter your password, tick the confirmation box and tap “Permanently delete my account”. This deletes your login account, your leaderboard entry, your profile photo, your coin backup and your activity status. Messages you posted in chat or game rooms are not removed by this button; to have them deleted too, email us (see below).</li>
+<li><strong>In the App:</strong> open the ⋮ menu → Help &amp; Support → Delete account, enter your password, tick the confirmation box and tap “Permanently delete my account”. This deletes your login account, your leaderboard entries, your profile photo, your coin backup, your activity status, your friend ID, your friend list (and your name from your friends’ lists), the friend requests you received and your live status. A friend request you sent may stay visible to the other person until they accept or decline it, and the daily active record linked to your User ID is removed within 60 days. Messages you posted in chat or game rooms are not removed by this button; to have them deleted too, email us (see below).</li>
 <li><strong>By web request:</strong> visit <a href="https://sidhhi22680.github.io/Gyan-App/delete-account.html">delete-account.html</a> or email shreesitaram9988@gmail.com with the subject “Delete my account”.</li>
 </ul>
 <p>We delete the account data, and the room messages you ask us to remove, within 30 days of a verified request. We may keep a minimal record of a ban or abuse report to protect other players. Some records may be kept longer where law requires, and backups are overwritten on a regular cycle.</p>
