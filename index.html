@@ -176,6 +176,20 @@ nav button.on{background:rgba(255,255,255,.16);border-radius:14px;margin:4px 2px
 #ci{border:0!important;border-radius:24px!important;background:var(--pcin)!important;padding:11px 16px!important;box-shadow:0 1px 1px rgba(0,0,0,.15)}
 #cact{width:48px!important;height:48px;padding:0!important;border-radius:50%!important;background:#00a884!important;color:#fff!important;display:flex;align-items:center;justify-content:center;flex:none;box-shadow:0 1px 2px rgba(0,0,0,.25)}
 #cbar .btn.ghost{border:0!important;background:transparent!important;color:var(--acc)!important;width:40px!important;font-size:28px!important}
+#pcfull{position:fixed;left:0;right:0;top:0;height:100%;z-index:5000;display:flex;flex-direction:column;background:var(--pcbg)}
+#pcfull .pcbar{flex:none;display:flex;align-items:center;gap:10px;padding:calc(8px + env(safe-area-inset-top,0px)) 14px 8px 6px;background:var(--hd);color:#fff;box-shadow:0 2px 6px rgba(0,0,0,.25)}
+#pcfull .pcbar button{background:none;border:0;color:#fff;font-size:26px;line-height:1;padding:4px 8px;margin:0;width:auto}
+#pcfull .pcnm{font-size:18px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#pcfull #pclv{flex:none}
+#pcfull #pcm{flex:1 1 auto;min-height:0;max-height:none;overflow-y:auto;overscroll-behavior:contain;margin:0;border-radius:0;padding:8px 12px;-webkit-overflow-scrolling:touch}
+#pcfull #pctyp,#pcfull #pcdn{flex:none}
+#pcfull #cwrap{flex:none;background:var(--pcbg);padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px))}
+#pcfull .err:empty{display:none}
+#pcfull #crp:empty{display:none}
+#pcfull #cbar>div{margin-top:0!important}
+body:has(#pcfull){overflow:hidden}
+.pcsys{text-align:center;margin:6px 8px 4px;padding:6px 10px;border-radius:10px;background:rgba(220,38,38,.16);color:var(--pcink);font-size:12.5px;line-height:1.35}
+@keyframes dnin{from{transform:translateY(-130%);opacity:0}to{transform:none;opacity:1}}
 </style>
 </head>
 <body class="notranslate" translate="no">
@@ -1140,7 +1154,7 @@ function banClear(){banned=false;banUntil=0;try{localStorage.removeItem('gy_ban'
 function banSet(u){banUntil=u;banned=true;try{localStorage.setItem('gy_ban',u===-1?'p':String(u))}catch(e){}}
 function banChk(){if(banUntil===-1||banUntil>Date.now())banned=true;else if(banned||banUntil)banClear();return banned}
 function banLeft(){if(banUntil===-1)return T('हमेशा के लिए','permanently');var h=Math.max(1,Math.ceil((banUntil-Date.now())/36e5));return h>=48?T(Math.ceil(h/24)+' दिन','for '+Math.ceil(h/24)+' days'):T(h+' घंटे','for '+h+' more hours')}
-function BANMSG(){return '\uD83E\uDD16 '+T('Gyan Bot: आपकी ID चैट से '+banLeft()+' के लिए ब्लॉक है। गाली, निजी जानकारी या परेशान करने से ऐसा होता है। अनब्लॉक के बारे में बात करने के लिए ⋮ मेन्यू में "मदद और संपर्क" खोलकर हमें लिखें।','Gyan Bot: Your ID is blocked from chat ('+banLeft()+'). This happens for abuse, sharing private info or bothering others. To talk about unblocking, open "Help & Support" from the ⋮ menu and write to us.')}
+function BANMSG(){return '\uD83E\uDD16 '+T('Gyan Bot: आपकी ID चैट से '+banLeft()+' के लिए ब्लॉक है। गाली, निजी जानकारी, रिपोर्ट हुए संदेश या परेशान करने से ऐसा होता है। अनब्लॉक के बारे में बात करने के लिए ⋮ मेन्यू में "मदद और संपर्क" खोलकर हमें लिखें।','Gyan Bot: Your ID is blocked from chat ('+banLeft()+'). This happens for abuse, sharing private info, reported messages or bothering others. To talk about unblocking, open "Help & Support" from the ⋮ menu and write to us.')}
 var DEVA=['भोसरी','भोसडी','भोसड','कुत्त','कुतिया','चूतिया','चुतिया','चूतिए','चुतिए','मादरचोद','बहनचोद','बेहनचोद','भेनचोद','रंडी','रांड','छिनाल','हरामी','हरामजाद','गांडू','गांड','लौडा','लवडे','लोडे','चोदू','चुदाई','चूदाई','नंगी','नंगा','नंगे','नग्न','सूअर','सुअर','कमीन','हिजडा','बकचोद','झांट'];
 BAD=BAD.concat(['asshole','bastard','pussy','slut','whore','shit','cunt','porn','boobs','nude','nangi','nanga','sexy','kutto','kutiya','kuttiya','suar','kanjri','kanjar','haramzada','haramzade','penchod','pencho','randwa','raand','chinal','hijda','gand','gaand','jhaant','bsdk','mkc','lodu','lavde','lawde','loda','bhosdike','bhosdika','punda','thevdiya','lanja','dengey','khanki','bokachoda','kutiyan','kutiyaan','kuttiyan','randee','rande','randiyan']);
 BADJ=BADJ.concat(['bhosadi','bhosdiwale','maderchod','behnchod','chodu','chutiy','bhenkelode','bhenkelaude','terimakichut','terimaakichut','bhosri','bhosad','randikhana']);
@@ -1182,13 +1196,18 @@ var BG=0;function banGet(){var a=window.GYX&&GYX.au&&GYX.au();if(!a||BG===a.uid)
  else if(r&&typeof r==='object'&&!r.error&&typeof r.until==='number'){if(r.until>Date.now()){banSet(r.until);render()}else if(banned){banClear();render()}}
  else if(r===null&&banned){banClear();render()}}).catch(function(){BG=0})}
 function pcGet(){if(!PC.code||document.hidden||!document.getElementById('pcm'))return;var cut=pcNow()-PC_TTL,c=PC.code;
- var pt=((PC.tk=(PC.tk||0)+1)%4===1);(pt?(function(t0){return pcFb('PUT',{n:String(pcName()).slice(0,14),ts:{'.sv':'timestamp'},seen:PC.seen||''},'PC'+c+'/p/'+PU).then(function(r){var sv=r&&typeof r.ts==='number'?r.ts:0;if(sv)PC.off=sv-Math.round((t0+Date.now())/2)})})(Date.now()):Promise.resolve()).catch(function(){}).then(function(){return Promise.all([pcFb('GET',undefined,'PC'+c+'/m','orderBy='+encodeURIComponent('"$key"')+'&limitToLast=50'),pt?pcFb('GET',undefined,'PC'+c+'/p').catch(function(){return null}):Promise.resolve(null)])}).then(function(r){var o=r[0],p=r[1];if(c!==PC.code)return;if(p&&typeof p==='object'&&!p.error){PC.pres=p;pcTypShow()}var a=[];if(o&&typeof o==='object')Object.keys(o).forEach(function(k){var m=o[k];if(!m||typeof m!=='object')return;if(!(m.ts>cut)){pcFb('DELETE',undefined,'PC'+c+'/m/'+k).catch(function(){});return}m.k=k;a.push(m)});a.sort(function(x,y){return x.ts-y.ts});var sg=a.map(function(m){return m.k+'~'+(m.ed||0)+(m.x?JSON.stringify(m.x):'')+(m.rp?'r'+Object.keys(m.rp).length:'')}).join()+'|'+a.filter(function(m){return m.u===PU}).map(pcSt).join('');if(sg!==PC.sig){PC.idle=0;PC.sig=sg;PC.list.forEach(function(x){if(!x.k&&x.u===PU&&!a.some(function(y){return y.u===x.u&&y.ts===x.ts}))a.push(x)});PC.list=a;pcDraw()}else PC.idle=(PC.idle||0)+1}).catch(function(){})}
+ var pt=((PC.tk=(PC.tk||0)+1)%4===1);if(PC.tk%8===0)pcBanRe(function(){});(pt?(function(t0){return pcFb('PUT',{n:String(pcName()).slice(0,14),ts:{'.sv':'timestamp'},seen:PC.seen||''},'PC'+c+'/p/'+PU).then(function(r){var sv=r&&typeof r.ts==='number'?r.ts:0;if(sv)PC.off=sv-Math.round((t0+Date.now())/2)})})(Date.now()):Promise.resolve()).catch(function(){}).then(function(){return Promise.all([pcFb('GET',undefined,'PC'+c+'/m','orderBy='+encodeURIComponent('"$key"')+'&limitToLast=50'),pt?pcFb('GET',undefined,'PC'+c+'/p').catch(function(){return null}):Promise.resolve(null)])}).then(function(r){var o=r[0],p=r[1];if(c!==PC.code)return;if(p&&typeof p==='object'&&!p.error){PC.pres=p;pcTypShow()}var a=[];if(o&&typeof o==='object')Object.keys(o).forEach(function(k){var m=o[k];if(!m||typeof m!=='object')return;if(!(m.ts>cut)){pcFb('DELETE',undefined,'PC'+c+'/m/'+k).catch(function(){});return}m.k=k;a.push(m)});a.sort(function(x,y){return x.ts-y.ts});var sg=a.map(function(m){return m.k+'~'+(m.ed||0)+(m.x?JSON.stringify(m.x):'')+(m.rp?'r'+Object.keys(m.rp).length:'')}).join()+'|'+a.filter(function(m){return m.u===PU}).map(pcSt).join('');if(sg!==PC.sig){PC.idle=0;PC.sig=sg;PC.list.forEach(function(x){if(!x.k&&x.u===PU&&!a.some(function(y){return y.u===x.u&&y.ts===x.ts}))a.push(x)});PC.list=a;pcDraw()}else PC.idle=(PC.idle||0)+1}).catch(function(){})}
 function gyHb(){var a=window.GYX&&GYX.au&&GYX.au();if(!a||document.hidden)return;var f='',ld='',d=gyDay(Date.now());try{f=localStorage.getItem('gy_f')||'';ld=localStorage.getItem('gy_dd')||''}catch(e){}
  var b={t:{'.sv':'timestamp'}};if(!f)b.f={'.sv':'timestamp'};
  pcFb('PATCH',b,'!active/'+a.uid).then(function(r){if(r&&!r.error&&!f)try{localStorage.setItem('gy_f','1')}catch(e){}}).catch(function(){});
  if(ld!==d)pcFb('PUT',true,'!daily/'+d+'/'+a.uid).then(function(r){if(r&&!r.error)try{localStorage.setItem('gy_dd',d)}catch(e){}}).catch(function(){})}
 setInterval(gyHb,60000);setTimeout(gyHb,6000);document.addEventListener('visibilitychange',function(){if(!document.hidden)setTimeout(gyHb,800)});
 function pcGetBg(){if((PC.idle||0)>10){PC.sk=((PC.sk||0)+1)%4;if(PC.sk)return}pcGet()}
+function pcVV(){var f=document.getElementById('pcfull');if(!f)return;var v=window.visualViewport;if(!v)return;var q=document.getElementById('pcm'),c0=q?q.clientHeight:0;f.style.top=v.offsetTop+'px';f.style.height=v.height+'px';if(q){var d=c0-q.clientHeight;if(d)q.scrollTop+=d}}
+if(window.visualViewport){visualViewport.addEventListener('resize',pcVV);visualViewport.addEventListener('scroll',pcVV)}
+function pcBanRe(then){var a=window.GYX&&GYX.au&&GYX.au();if(!a){then(0);return}var was=banChk();pcFb('GET',undefined,'!bans/'+a.uid).then(function(r){var b=0;if(r===true){banSet(-1);b=1}else if(r&&typeof r==='object'&&!r.error&&typeof r.until==='number'&&r.until>Date.now()){banSet(r.until);b=1}if(b&&!was)render();then(b)}).catch(function(){then(0)})}
+function pcRpNote(m){try{if(!m.k)return;var o=JSON.parse(localStorage.getItem('gy_rpn')||'{}');if(o[m.k])return;o[m.k]=1;var ks=Object.keys(o);if(ks.length>200)delete o[ks[0]];localStorage.setItem('gy_rpn',JSON.stringify(o));note('🤖 '+T('आपके एक संदेश की रिपोर्ट हुई है','One of your messages was reported'))}catch(e){}}
+function pcSysRp(m){pcRpNote(m);return '<div class="pcsys">🤖 '+T('Gyan Bot: आपके इस संदेश की रिपोर्ट हुई है। गाली, निजी जानकारी या परेशान करना मना है। बार-बार होने पर आपकी ID चैट से ब्लॉक हो सकती है।','Gyan Bot: This message of yours was reported. Abuse, private info or bothering others is not allowed. If it repeats, your ID may be blocked from chat.')+'</div>'}
 function pcDay(ts){var d=new Date(ts);return d.getFullYear()+'-'+d.getMonth()+'-'+d.getDate()}
 function pcDayLbl(ts){var n=Date.now();if(pcDay(ts)===pcDay(n))return T('आज','Today');if(pcDay(ts)===pcDay(n-864e5))return T('कल','Yesterday');var d=new Date(ts);return d.getDate()+' '+['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][d.getMonth()]+' '+d.getFullYear()}
 function pcFt(m,mine,inl){return '<span class="pcf'+(inl?' in':'')+'">'+(m.ed?'<span>'+T('संपादित','edited')+'</span>':'')+'<span>'+pcTm(m.ts)+'</span>'+(mine?pcTick(pcSt(m)):'')+'</span>'}
@@ -1201,7 +1220,7 @@ function pcDraw(){var d=document.getElementById('pcm');if(!d)return;var h='',mx=
   +(m.m?'<div class="pct">'+esc2(m.m)+((!m.img&&!m.aud)?pcFt(m,mine,1):'')+'</div>':'')
   +(m.img&&/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(m.img)?'<img src="'+m.img+'" style="display:block;max-width:100%;border-radius:8px;margin-top:4px">':'')
   +(m.aud&&REAUD.test(m.aud)?'<div onclick="event.stopPropagation()"><audio controls preload="none" src="'+m.aud+'" style="width:100%;margin-top:6px"></audio></div>':'')
-  +pcRx(m,i)+((m.m&&!m.img&&!m.aud)?'':pcFt(m,mine,0))+'</div></div>'});
+  +pcRx(m,i)+((m.m&&!m.img&&!m.aud)?'':pcFt(m,mine,0))+'</div></div>'+((mine&&m.rp&&typeof m.rp==='object'&&Object.keys(m.rp).length)?pcSysRp(m):'')});
  if(mx>(PC.seen||''))PC.seen=mx;
  var ub='';Object.keys(blocked).forEach(function(u,ix){if(PC.list.some(function(m){return (m.u||m.n)===u}))ub+='<p class="muted" style="margin:4px 0">'+esc2(blocked[u]===true?u:blocked[u])+' '+T('ब्लॉक है','is blocked')+' <button class="lang" onclick="unb('+ix+')">'+T('अनब्लॉक','Unblock')+'</button></p>'});d.innerHTML=ub+(h||'<p class="muted">'+T('अभी कोई संदेश नहीं।','No messages yet.')+'</p>');if(nb)d.scrollTop=9e9;pcDn(d,nb)}
 
@@ -1240,7 +1259,7 @@ function pcSend(){var i=document.getElementById('ci'),v=((i&&i.value)||'').trim(
   if(ed){var cur=PC.list.filter(function(x){return x.k===ed})[0];pcFb('PATCH',{m:v.slice(0,200),ed:((cur&&cur.ed)||0)+1},'PC'+PC.code+'/m/'+ed).then(function(r){if(r&&r.error){note(T('एडिट नहीं हो सका','Could not edit'));pcRestore(v,ed)}pcGet()}).catch(function(){note(T('नेटवर्क एरर','Network error'));pcRestore(v,ed)});return}
   var o=pcWhoO({n:pcName(),u:PU,m:v.slice(0,200),ts:pcNow()});if(rp)o.r=rp;
   PC.idle=0;PC.list.push(o);PC.stick=1;pcDraw();
-  pcFb('POST',o,'PC'+PC.code+'/m').then(function(r){if(r&&r.error){PC.list=PC.list.filter(function(x){return x!==o});pcDraw();note(T('संदेश नहीं गया','Message not sent'));pcRestore(v,0,rp);return}PC.stick=1;pcGet()}).catch(function(){PC.list=PC.list.filter(function(x){return x!==o});pcDraw();note(T('नेटवर्क एरर','Network error'));pcRestore(v,0,rp)})}
+  pcFb('POST',o,'PC'+PC.code+'/m').then(function(r){if(r&&r.error){PC.list=PC.list.filter(function(x){return x!==o});pcDraw();pcBanRe(function(b){if(!b){note(T('संदेश नहीं गया','Message not sent'));pcRestore(v,0,rp)}});return}PC.stick=1;pcGet()}).catch(function(){PC.list=PC.list.filter(function(x){return x!==o});pcDraw();note(T('नेटवर्क एरर','Network error'));pcRestore(v,0,rp)})}
 
 function pcWhoO(o){try{frReg()}catch(e){window.gyLog&&gyLog('c:frReg',e)}try{var g=lbId(),f=frMe(),a=lbAv();if(g)o.g=g;if(f)o.f=f;if(a)o.a=a}catch(e){window.gyLog&&gyLog('c:varglbIdffrMealbAv',e)}return o}
 function pcProfClose(){var o=document.getElementById('pcprof');if(o&&o.parentNode)o.parentNode.removeChild(o)}
@@ -1340,7 +1359,7 @@ function vcStart(){if(banChk()){render();return}if(VC.on)return;
 function vcStop(send){clearInterval(VC.iv);var r=VC.rec;if(send&&Date.now()-VC.t0<800){send=0;note(T('वॉइस बहुत छोटी है','Voice is too short'))}VC.send=send?1:0;VC.on=0;var d=document.getElementById('cbar');if(d)d.innerHTML=pcBar();try{if(r&&r.state!=='inactive')r.stop();else if(VC.st)VC.st.getTracks().forEach(function(t){t.stop()})}catch(e){window.gyLog&&gyLog('c:ifrr.stateinactive',e)}}
 function vcPost(b){var fr=new FileReader();fr.onload=function(){var d=String(fr.result||'').replace(/^data:(audio\/[a-z0-9\-]+)[^,]*;base64,/i,function(a,t){t=t.toLowerCase();return 'data:'+(/^audio\/(webm|ogg|mp4|mpeg|aac|x-m4a)$/.test(t)?t:'audio/webm')+';base64,'});if(!REAUD.test(d)){vcErr(T('वॉइस भेजी नहीं जा सकी।','Could not send the voice message.'));return}if(d.length>450000){vcErr(T('वॉइस बहुत बड़ी है।','Voice is too large.'));return}
  var o=pcWhoO({n:pcName(),u:PU,m:'',aud:d,ts:pcNow()});if(PC.reply){o.r=PC.reply;PC.reply=null;pcBarDraw()}PC.stick=1;
- pcFb('POST',o,'PC'+PC.code+'/m').then(function(r){if(r&&r.error)vcErr(T('वॉइस नहीं जा सकी (सर्वर ने रोका)','Voice could not be sent (server refused)'));pcGet()}).catch(function(){vcErr(T('नेटवर्क एरर','Network error'))})};fr.readAsDataURL(b)}
+ pcFb('POST',o,'PC'+PC.code+'/m').then(function(r){if(r&&r.error){pcBanRe(function(b){if(!b)vcErr(T('वॉइस नहीं जा सकी (सर्वर ने रोका)','Voice could not be sent (server refused)'))})}pcGet()}).catch(function(){vcErr(T('नेटवर्क एरर','Network error'))})};fr.readAsDataURL(b)}
 
 var VISION_KEY=''; /* Google Cloud Vision API key: photo SafeSearch check. Khali ho to photo bhejna band rahega / empty = photo sending stays off */
 function lvl(s){return['UNKNOWN','VERY_UNLIKELY','UNLIKELY','POSSIBLE','LIKELY','VERY_LIKELY'].indexOf(s)}
@@ -1354,7 +1373,7 @@ function pcPhoto(inp){var f=inp.files&&inp.files[0];inp.value='';var e=document.
  im.onload=function(){URL.revokeObjectURL(u);var s=Math.min(1,900/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.width*s));c.height=Math.max(1,Math.round(im.height*s));c.getContext('2d').drawImage(im,0,0,c.width,c.height);
   var q=.78,d=c.toDataURL('image/jpeg',q);while(d.length>150000&&q>.4){q-=.1;d=c.toDataURL('image/jpeg',q)}if(d.length>150000){if(e)e.textContent=T('फ़ोटो बहुत बड़ी है।','Photo is too large.');return}
   pcSafe(d.split(',')[1]).then(function(ok){if(!ok){if(e)e.textContent='';pcStrike();return}
-   pcFb('POST',pcWhoO({n:pcName(),u:PU,m:'',img:d,ts:pcNow()}),'PC'+PC.code+'/m').then(function(){if(e)e.textContent='';pcGet()}).catch(function(){if(e)e.textContent=T('नेटवर्क एरर','Network error')})
+   pcFb('POST',pcWhoO({n:pcName(),u:PU,m:'',img:d,ts:pcNow()}),'PC'+PC.code+'/m').then(function(r){if(r&&r.error){pcBanRe(function(b){if(!b&&e)e.textContent=T('फ़ोटो नहीं जा सकी','Photo could not be sent')});return}if(e)e.textContent='';pcGet()}).catch(function(){if(e)e.textContent=T('नेटवर्क एरर','Network error')})
   }).catch(function(){if(e)e.textContent=T('फ़ोटो जाँची नहीं जा सकी, फिर कोशिश करें।','Could not check the photo, please try again.')})};
  im.onerror=function(){URL.revokeObjectURL(u);if(e)e.textContent=T('फ़ोटो खुल नहीं सकी।','Could not open the photo.')};im.src=u}
 function unb(i){delete blocked[Object.keys(blocked)[i]];blkSave();render();pcDraw()}
@@ -1476,7 +1495,7 @@ function chat(){
   if(!(window.GYX&&GYX.au&&GYX.au()))return h+accCard(T('चैट के लिए लॉगिन करें।','Log in to use chat.'));
   if(CV==='saved')return pcSavedPage();
   if(CV==='friends'||CV==='add'){setTimeout(frLoad,60);return '<div id="frb">'+frHTML()+'</div>'}
-  if(CV==='dm'){if(!(PC.code&&PC.peer))CV='main';else{if(!PC.poll)PC.poll=setInterval(pcGetBg,6000);if(!PC.es)setTimeout(pcLiveStart,250);setTimeout(pcGet,50);setTimeout(function(){try{frLive(1)}catch(e){window.gyLog&&gyLog('c:frLive1',e)}},150);return cvHead(dpAv(PC.peer.u,esc2(PC.peer.a),30,22)+' '+esc2(PC.peer.n)+' 🔒')+'<div id="pclv">'+pcLive()+'</div><div class="card"><div id="pcm" style="max-height:56vh;overflow-y:auto;margin:8px 0"></div><div id="cwrap" style="position:sticky;bottom:0;z-index:4;background:var(--card);padding-bottom:6px"><p class="err" id="pce">'+chatErr+'</p><div id="crp">'+pcRp()+'</div><div id="cbar">'+pcBar()+'</div></div></div>'}}
+  if(CV==='dm'){if(!(PC.code&&PC.peer))CV='main';else{if(!PC.poll)PC.poll=setInterval(pcGetBg,6000);if(!PC.es)setTimeout(pcLiveStart,250);setTimeout(pcGet,50);setTimeout(function(){try{frLive(1)}catch(e){window.gyLog&&gyLog('c:frLive1',e)}},150);setTimeout(pcVV,0);return '<div id="pcfull"><div class="pcbar"><button aria-label="Back" onclick="cvBack()">←</button>'+dpAv(PC.peer.u,esc2(PC.peer.a),36,26)+'<b class="pcnm">'+esc2(PC.peer.n)+' 🔒</b></div><div id="pclv">'+pcLive()+'</div><div id="pcm"></div><div id="cwrap"><p class="err" id="pce">'+chatErr+'</p><div id="crp">'+pcRp()+'</div><div id="cbar">'+pcBar()+'</div></div></div>'}}
   h+='<div id="frb">'+frHTML()+'</div>';setTimeout(frLoad,60);
   pcLiveStop();clearInterval(PC.poll);PC.poll=null;PC.code='';PC.peer=null;
   Object.keys(blocked).forEach(function(u,i){h+='<p class="muted">'+esc2(blocked[u]===true?u:blocked[u])+' '+T('ब्लॉक है','is blocked')+' <button class="lang" onclick="unb('+i+')">'+T('अनब्लॉक','Unblock')+'</button></p>'});
@@ -5533,8 +5552,15 @@ var DN={un:{},last:{},t:0,busy:0,st:0};
 try{DN.last=JSON.parse(localStorage.getItem('gy_dnlast')||'{}')||{};DN.st=+localStorage.getItem('gy_dnstart')||0;if(!DN.st){DN.st=Date.now();localStorage.setItem('gy_dnstart',DN.st)}}catch(e){DN.st=Date.now()}
 function dnCount(){var n=0;try{Object.keys(DN.un).forEach(function(k){n+=DN.un[k]||0})}catch(e){window.gyLog&&gyLog('c:Object.keysDN.un.f',e)}return n}
 function dnCode(u){return 'D'+[frMe(),u].sort().join('').toUpperCase().replace(/[^A-Z0-9]/g,'')}
+function dnBeep(){try{var A=window.AudioContext||window.webkitAudioContext;if(!A)return;var c=dnBeep.c||(dnBeep.c=new A());if(c.state==='suspended')c.resume();var o=c.createOscillator(),g=c.createGain();o.type='sine';o.frequency.value=880;g.gain.value=.05;o.connect(g);g.connect(c.destination);o.start();o.stop(c.currentTime+.12)}catch(e){}}
+function dnBanner(f,m,t){var o=document.getElementById('dnb');if(o)o.remove();var d=document.createElement('div');d.id='dnb';d.setAttribute('role','alert');
+ d.style.cssText='position:fixed;left:10px;right:10px;top:calc(env(safe-area-inset-top,0px) + 8px);z-index:9600;display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:16px;background:var(--card);color:var(--ink);border:1px solid var(--line);box-shadow:0 6px 20px rgba(0,0,0,.4);cursor:pointer;animation:dnin .25s ease-out';
+ d.innerHTML=dpAv(f.u,f.a,38,26)+'<div style="flex:1;min-width:0;line-height:1.3"><b style="display:block">'+esc2(f.n)+'</b><span style="display:block;font-size:14px;opacity:.85;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc2(t)+'</span></div><span style="font-size:22px">💬</span>';
+ d.onclick=function(){d.remove();if(tab!=='chat')go('chat');pcDM(f.u)};
+ document.body.appendChild(d);clearTimeout(dnBanner.t);dnBanner.t=setTimeout(function(){if(d.parentNode)d.remove()},6000);
+ try{navigator.vibrate&&navigator.vibrate([60,40,60])}catch(e){}dnBeep()}
 function dnNotify(f,m){var t=m.m?String(m.m).slice(0,80):(m.aud?'🎤 '+T('वॉइस संदेश','Voice message'):'📷 '+T('फ़ोटो','Photo'));
- note('💬 '+f.n+': '+t);
+ try{dnBanner(f,m,t)}catch(e){note('💬 '+f.n+': '+t)}
  try{if(window.Notification&&Notification.permission==='granted'&&document.hidden){var n=new Notification(f.n,{body:t,tag:'gy_dm_'+f.u});n.onclick=function(){try{window.focus()}catch(e){window.gyLog&&gyLog('c:window.focus',e)}}}}catch(e){window.gyLog&&gyLog('c:ifwindow.Notificat',e)}}
 function dnPoll(){var me=frMe();if(!me||banned||navigator.onLine===false||DN.busy||!FR.fl||!FR.fl.length)return;DN.busy=1;
  var cut=pcNow()-PC_TTL;
@@ -5548,7 +5574,7 @@ function dnPoll(){var me=frMe();if(!me||banned||navigator.onLine===false||DN.bus
    else if(!DN.last[c])DN.last[c]=k}).catch(function(){})})).then(function(){DN.busy=0;
   try{localStorage.setItem('gy_dnlast',JSON.stringify(DN.last))}catch(e){window.gyLog&&gyLog('c:localStorage.setIt',e)}
   if(DN.dirty){DN.dirty=0;frBadge();if(tab==='chat'&&CV==='main'&&document.getElementById('frb'))frShow()}}).catch(function(){DN.busy=0})}
-setInterval(dnPoll,45000);setTimeout(dnPoll,7000);
+setInterval(dnPoll,20000);setTimeout(dnPoll,7000);
 document.addEventListener('visibilitychange',function(){if(!document.hidden)dnPoll()});
 /* keyboard: hide bottom nav, keep composer visible */
 function kbFit(){var p=document.getElementById('pcm'),v=window.visualViewport;if(!p)return;
