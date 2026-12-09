@@ -190,6 +190,12 @@ nav button.on{background:rgba(255,255,255,.16);border-radius:14px;margin:4px 2px
 body:has(#pcfull){overflow:hidden}
 .pcsys{text-align:center;margin:6px 8px 4px;padding:6px 10px;border-radius:10px;background:rgba(220,38,38,.16);color:var(--pcink);font-size:12.5px;line-height:1.35}
 @keyframes dnin{from{transform:translateY(-130%);opacity:0}to{transform:none;opacity:1}}
+#pcmenu{z-index:5500!important}
+#pcprof{z-index:5600!important}
+#toast{z-index:9700!important}
+.pcb,.pcb *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#pcm{-webkit-tap-highlight-color:transparent}
+.pcfw{font-size:12px;opacity:.7;font-style:italic;margin-bottom:2px}
 </style>
 </head>
 <body class="notranslate" translate="no">
@@ -1208,6 +1214,14 @@ if(window.visualViewport){visualViewport.addEventListener('resize',pcVV);visualV
 function pcBanRe(then){var a=window.GYX&&GYX.au&&GYX.au();if(!a){then(0);return}var was=banChk();pcFb('GET',undefined,'!bans/'+a.uid).then(function(r){var b=0;if(r===true){banSet(-1);b=1}else if(r&&typeof r==='object'&&!r.error&&typeof r.until==='number'&&r.until>Date.now()){banSet(r.until);b=1}if(b&&!was)render();then(b)}).catch(function(){then(0)})}
 function pcRpNote(m){try{if(!m.k)return;var o=JSON.parse(localStorage.getItem('gy_rpn')||'{}');if(o[m.k])return;o[m.k]=1;var ks=Object.keys(o);if(ks.length>200)delete o[ks[0]];localStorage.setItem('gy_rpn',JSON.stringify(o));note('🤖 '+T('आपके एक संदेश की रिपोर्ट हुई है','One of your messages was reported'))}catch(e){}}
 function pcSysRp(m){pcRpNote(m);return '<div class="pcsys">🤖 '+T('Gyan Bot: आपके इस संदेश की रिपोर्ट हुई है। गाली, निजी जानकारी या परेशान करना मना है। बार-बार होने पर आपकी ID चैट से ब्लॉक हो सकती है।','Gyan Bot: This message of yours was reported. Abuse, private info or bothering others is not allowed. If it repeats, your ID may be blocked from chat.')+'</div>'}
+function pcTxt(m){var t=String(m.m||'');if(t.indexOf('↪️ ')===0)return '<div class="pcfw">↪️ '+T('फॉरवर्ड किया गया','Forwarded')+'</div>'+esc2(t.slice(3));return esc2(t)}
+function pcFwd(i){var m=PC.list[i];if(!m)return;var L=(FR.fl||[]).filter(function(f){return !(PC.peer&&f.u===PC.peer.u)});if(!L.length){note(T('फॉरवर्ड के लिए कोई और दोस्त नहीं है','No other friend to forward to'));return}
+ var o=document.createElement('div');o.id='pcfwd';o.style.cssText='position:fixed;left:0;right:0;top:0;bottom:0;z-index:5500;background:rgba(0,0,0,.5);display:flex;align-items:flex-end';o.onclick=function(e){if(e.target===o)o.remove()};
+ o.innerHTML='<div style="background:var(--card);color:var(--ink);width:100%;max-height:75vh;overflow-y:auto;border-radius:18px 18px 0 0;padding:12px 16px calc(16px + env(safe-area-inset-bottom,0px))"><b>↪️ '+T('किसे फॉरवर्ड करें?','Forward to?')+'</b>'+L.map(function(f){return '<div class="msg" style="display:flex;align-items:center;gap:10px;cursor:pointer;margin:6px 0" onclick="pcFwdTo('+i+',\''+f.u+'\')">'+dpAv(f.u,f.a,38,26)+'<b style="flex:1">'+esc2(f.n)+'</b><span style="font-size:20px">➤</span></div>'}).join('')+'</div>';document.body.appendChild(o)}
+function pcFwdTo(i,u){var m=PC.list[i],f=(FR.fl||[]).filter(function(x){return x.u===u})[0],w=document.getElementById('pcfwd');if(w)w.remove();if(!m||!f)return;
+ var o=pcWhoO({n:pcName(),u:PU,m:m.m?('↪️ '+String(m.m).replace(/^↪️ /,'')).slice(0,200):'',ts:pcNow()});if(m.img)o.img=m.img;if(m.aud)o.aud=m.aud;
+ if(o.m){var er=modSend(o.m);if(er){note(er);return}}
+ pcFb('POST',o,'PC'+dnCode(u)+'/m').then(function(r){if(r&&r.error){pcBanRe(function(b){if(!b)note(T('फॉरवर्ड नहीं हुआ','Could not forward'))});return}note(T('फॉरवर्ड हो गया ↪️','Forwarded ↪️')+' '+f.n)}).catch(function(){note(T('नेटवर्क एरर','Network error'))})}
 function pcDay(ts){var d=new Date(ts);return d.getFullYear()+'-'+d.getMonth()+'-'+d.getDate()}
 function pcDayLbl(ts){var n=Date.now();if(pcDay(ts)===pcDay(n))return T('आज','Today');if(pcDay(ts)===pcDay(n-864e5))return T('कल','Yesterday');var d=new Date(ts);return d.getDate()+' '+['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][d.getMonth()]+' '+d.getFullYear()}
 function pcFt(m,mine,inl){return '<span class="pcf'+(inl?' in':'')+'">'+(m.ed?'<span>'+T('संपादित','edited')+'</span>':'')+'<span>'+pcTm(m.ts)+'</span>'+(mine?pcTick(pcSt(m)):'')+'</span>'}
@@ -1215,9 +1229,9 @@ function pcDraw(){var d=document.getElementById('pcm');if(!d)return;var h='',mx=
  var clrT=0,pcLD='';try{clrT=+(localStorage.getItem('gy_clr_'+PC.code)||0)}catch(e){}
  PC.list.forEach(function(m,i){if(blocked[m.u||m.n]||!(m.ts>now-PC_TTL)||m.ts<=clrT)return;if(m.k&&m.k>mx)mx=m.k;var mine=m.u===PU,pv=PC.list[i-1],f1=!pv||pv.u!==m.u,dk=pcDay(m.ts);if(dk!==pcLD){pcLD=dk;h+='<div class="pcd"><span>'+pcDayLbl(m.ts)+'</span></div>'}
   if(!mine&&m.rp&&typeof m.rp==='object'&&(m.rp[PU]||Object.keys(m.rp).length>=3)){h+='<div class="msg muted" style="margin-right:14%;font-size:14px">🚩 '+(m.rp[PU]?T('आपने इस संदेश की रिपोर्ट की है।','You reported this message.'):T('इस संदेश की कई रिपोर्ट आईं, एडमिन जाँच रहा है।','This message was reported by several people and is under review.'))+'</div>';return}
-  h+='<div class="pcw '+(mine?'me':'ot')+(f1?' f1':'')+'"><div class="pcb '+(mine?'me':'ot')+(f1?' tl':'')+'" onclick="pcMenu('+i+')">'+(mine||PC.peer?'':'<span class="pcn" onclick="event.stopPropagation();pcProf('+i+')">'+dpAv(frOk(String(m.f||''))?String(m.f):'',AVS.indexOf(m.a)>-1?m.a:'🙂',24,18)+' <b>'+esc2(m.n)+'</b></span>')
+  h+='<div class="pcw '+(mine?'me':'ot')+(f1?' f1':'')+'"><div class="pcb '+(mine?'me':'ot')+(f1?' tl':'')+'" onclick="pcMenu('+i+')" oncontextmenu="pcMenu('+i+');return false">'+(mine||PC.peer?'':'<span class="pcn" onclick="event.stopPropagation();pcProf('+i+')">'+dpAv(frOk(String(m.f||''))?String(m.f):'',AVS.indexOf(m.a)>-1?m.a:'🙂',24,18)+' <b>'+esc2(m.n)+'</b></span>')
   +(m.r&&typeof m.r==='object'?'<div class="pcq"><b>'+esc2(String(m.r.n||'').slice(0,20))+'</b><br>'+esc2(String(m.r.t||'').slice(0,60))+'</div>':'')
-  +(m.m?'<div class="pct">'+esc2(m.m)+((!m.img&&!m.aud)?pcFt(m,mine,1):'')+'</div>':'')
+  +(m.m?'<div class="pct">'+pcTxt(m)+((!m.img&&!m.aud)?pcFt(m,mine,1):'')+'</div>':'')
   +(m.img&&/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(m.img)?'<img src="'+m.img+'" style="display:block;max-width:100%;border-radius:8px;margin-top:4px">':'')
   +(m.aud&&REAUD.test(m.aud)?'<div onclick="event.stopPropagation()"><audio controls preload="none" src="'+m.aud+'" style="width:100%;margin-top:6px"></audio></div>':'')
   +pcRx(m,i)+((m.m&&!m.img&&!m.aud)?'':pcFt(m,mine,0))+'</div></div>'+((mine&&m.rp&&typeof m.rp==='object'&&Object.keys(m.rp).length)?pcSysRp(m):'')});
@@ -1311,7 +1325,7 @@ function svPut(a){try{localStorage.setItem('gy_saved_msgs',JSON.stringify(a.slic
 function svDel(i){var a=svGet();a.splice(i,1);svPut(a);render()}
 function pcSavedPage(){var a=svGet();return cvHead('⭐ '+T('सेव किए संदेश','Saved messages')+' ('+a.length+')')+(a.length?a.map(function(x,i){return '<div class="msg"><b>'+esc2(x.n||'')+'</b> <small class="muted">'+new Date(x.ts).toLocaleDateString()+' '+pcTm(x.ts)+'</small><br>'+esc2(x.m)+'<br><button class="lang" onclick="pcClip(svGet()['+i+'].m)">'+T('कॉपी','Copy')+'</button> <button class="lang" onclick="svDel('+i+')">'+T('हटाएँ','Delete')+'</button></div>'}).join(''):'<p class="muted">'+T('अभी कुछ सेव नहीं है। किसी संदेश को दबाकर "सेव करें" चुनें।','Nothing saved yet. Tap a message and choose Save.')+'</p>')}
 /* ---- message menu (tap on a message) ---- */
-function pcMenu(i){var m=PC.list[i];if(!m||document.getElementById('pcmenu'))return;var mine=m.u===PU,txt=!!m.m,ed=mine&&txt&&!m.aud&&!m.img,b=[['↩️',T('जवाब दें','Reply'),'pcReply('+i+')']];
+function pcMenu(i){var m=PC.list[i];if(!m||document.getElementById('pcmenu'))return;var mine=m.u===PU,txt=!!m.m,ed=mine&&txt&&!m.aud&&!m.img,b=[['↩️',T('जवाब दें','Reply'),'pcReply('+i+')']];if(txt||m.img||m.aud)b.push(['↪️',T('फॉरवर्ड','Forward'),'pcFwd('+i+')']);
  if(mine)b.push(['🗑',T('हटाएँ','Delete'),'pcDel('+i+')']);
  if(txt)b.push(['📋',T('कॉपी करें','Copy'),'pcCopy('+i+')']);
  if(ed)b.push(['✏️',T('संदेश एडिट करें','Edit message'),'pcEdit('+i+')']);
@@ -1319,7 +1333,7 @@ function pcMenu(i){var m=PC.list[i];if(!m||document.getElementById('pcmenu'))ret
  b.push(['🧹',T('मेरी तरफ़ से चैट साफ़ करें','Clear chat for me'),'pcClear()']);
  pcPush();var o=document.createElement('div');o.id='pcmenu';o.style.cssText='position:fixed;left:0;right:0;top:0;bottom:0;z-index:100;background:rgba(0,0,0,.5);display:flex;align-items:flex-end';
  o.onclick=function(e){if(e.target===o)pcMenuClose()};
- o.innerHTML='<div style="background:var(--card);color:var(--ink);width:100%;border-radius:18px 18px 0 0;padding:12px 16px calc(16px + env(safe-area-inset-bottom,0px));box-shadow:0 -4px 16px rgba(0,0,0,.3)"><div class="muted" style="text-align:center;margin-bottom:8px;font-size:14px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis">'+esc2((m.m||(m.aud?'🎤 Voice':'📷 Photo')).slice(0,60))+'</div>'+(m.k?'<div style="display:flex;justify-content:space-around;margin:2px 0 8px">'+RX.map(function(e){return '<button class="btn ghost" style="width:auto;margin:0;padding:6px 10px;font-size:24px;border-radius:14px" onclick="pcMenuClose();pcReact('+i+',\''+e+'\')">'+e+'</button>'}).join('')+'</div>':'')+b.map(function(x){return '<button class="btn ghost" style="text-align:left;margin:6px 0;border-radius:12px;font-size:17px" onclick="pcMenuClose();'+x[2]+'">'+x[0]+'&nbsp; '+x[1]+'</button>'}).join('')+'</div>';
+ o.innerHTML='<div style="background:var(--card);color:var(--ink);width:100%;max-height:85vh;overflow-y:auto;border-radius:18px 18px 0 0;padding:12px 16px calc(16px + env(safe-area-inset-bottom,0px));box-shadow:0 -4px 16px rgba(0,0,0,.3)"><div class="muted" style="text-align:center;margin-bottom:8px;font-size:14px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis">'+esc2((m.m||(m.aud?'🎤 Voice':'📷 Photo')).slice(0,60))+'</div>'+(m.k?'<div style="display:flex;justify-content:space-around;margin:2px 0 8px">'+RX.map(function(e){return '<button class="btn ghost" style="width:auto;margin:0;padding:6px 10px;font-size:24px;border-radius:14px" onclick="pcMenuClose();pcReact('+i+',\''+e+'\')">'+e+'</button>'}).join('')+'</div>':'')+b.map(function(x){return '<button class="btn ghost" style="text-align:left;margin:6px 0;border-radius:12px;font-size:17px" onclick="pcMenuClose();'+x[2]+'">'+x[0]+'&nbsp; '+x[1]+'</button>'}).join('')+'</div>';
  document.body.appendChild(o)}
 function pcMenuClose(pop){var o=document.getElementById('pcmenu');if(o&&o.parentNode)o.parentNode.removeChild(o);if(!pop){PCB.skip=1;setTimeout(function(){PCB.skip=0},700);try{history.back()}catch(e){PCB.skip=0}}}
 function pcRp(){if(PC.edit)return '<div class="msg" style="display:flex;align-items:center;gap:8px;margin:8px 0 0"><span style="flex:1;font-size:14px">✏️ '+T('संदेश एडिट हो रहा है','Editing message')+'</span><button class="lang" onclick="pcCancel()">✖</button></div>';
