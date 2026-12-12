@@ -3043,15 +3043,87 @@ function gyDay(t){var d=new Date(t);return d.getFullYear()+'-'+('0'+(d.getMonth(
 function admAgo(ts){var m=Math.round((Date.now()-ts)/6e4);if(!(m>=0))return '';if(m<60)return m+'m';if(m<1440)return Math.round(m/60)+'h';return Math.round(m/1440)+'d'}
 function admQ(){return 'orderBy='+encodeURIComponent('"ts"')}
 function admClose(){var o=document.getElementById('amo');if(o&&o.remove)o.remove();document.body.style.overflow=''}
+/* ===== एडमिन: होम पर अलग-अलग पेज / Admin home with separate pages ===== */
+var ADM_PG={home:['🛡️','एडमिन','Admin'],exam:['🏆','मासिक परीक्षा नतीजे','Monthly exam results'],rep:['📩','रिपोर्ट और सपोर्ट','Reports & support'],stat:['📊','यूज़र और आँकड़े','Users & stats'],note:['📢','सूचना','Notice'],ban:['🚫','बैन किए गए यूज़र','Banned users'],tool:['🛠️','रखरखाव','Maintenance']};
 function admOpen(){if(!isMod())return;try{if(window.Notification&&Notification.permission==='default')Notification.requestPermission()}catch(e){}admClose();try{history.pushState({},'')}catch(e){}
- var F=isAdmin(),b='border:1px solid var(--line);background:var(--card);border-radius:12px;padding:6px 16px;font-size:20px;font-weight:800',d=document.createElement('div');d.id='amo';d.setAttribute('role','dialog');d.style.cssText='position:fixed;left:0;right:0;top:0;bottom:0;z-index:70;background:var(--bg);overflow:auto;padding:12px 16px 48px';
- d.innerHTML='<div style="display:flex;align-items:center;gap:10px;margin-bottom:8px"><button onclick="admClose()" aria-label="Close" style="'+b+';font-size:22px">‹</button><b style="font-size:20px">🛡️ '+T('एडमिन','Admin')+'</b><button onclick="admLoad()" aria-label="Refresh" style="'+b+';margin-left:auto">↻</button></div><p class="muted" id="amu" style="word-break:break-all;font-size:12px"></p>'
- +(F?'<div class="card"><b>📊 '+T('एक्टिव यूज़र','Active users')+'</b><div id="ams" class="muted" style="margin-top:6px">...</div><div id="amg" style="margin-top:10px"></div></div>':'')
-+(F?'<div class="card"><b>📢 '+T('सभी यूज़र को सूचना','Notice to all users')+'</b><p class="muted" id="amns" style="font-size:12px;margin:4px 0">...</p><textarea id="amni" maxlength="300" rows="3" style="width:100%;box-sizing:border-box" placeholder="'+T('जैसे: नया मॉक टेस्ट आ गया है!','e.g. A new mock test is live!')+'"></textarea><div style="display:flex;gap:8px;margin-top:6px"><button class="btn" style="margin:0;flex:1" onclick="admNoticeSet(1)">'+T('भेजें','Publish')+'</button><button class="btn ghost" style="margin:0;flex:1" onclick="admNoticeSet(0)">'+T('हटाएँ','Remove')+'</button></div></div><div class="card"><b>📈 '+T('सबसे ज़्यादा खुले हिस्से','Most used sections')+'</b><div id="amus" class="muted" style="margin-top:6px">...</div></div><div class="card"><b>🔎 '+T('यूज़र जाँचें','Look up a user')+'</b><div style="display:flex;gap:6px;margin:8px 0"><input id="amq" placeholder="UID" style="flex:1 1 auto;min-width:0;width:auto;padding:10px"><button class="btn" style="margin:0;width:auto;flex:none;padding:10px 18px" onclick="admUser()">'+T('देखें','Check')+'</button></div><div id="amqr" class="muted" style="font-size:13px"></div></div><div class="card"><b>🪙 '+T('कॉइन्स जाँच (टॉप 20)','Coins check (top 20)')+'</b><div id="amco" class="muted" style="margin-top:6px">...</div></div><div class="card"><b>🐞 '+T('ऐप एरर (7 दिन)','App errors (7 days)')+'</b><div id="amer" class="muted" style="margin-top:6px">...</div><button class="btn ghost" style="margin-top:8px" onclick="admErrClr()">🧹 Clear errors</button></div>':'')
- +'<div id="amt" style="display:flex;gap:8px;margin:8px 0"></div><div id="amsp"></div><div id="aml"><p class="muted">...</p></div>'
- +(F?'<div class="card"><b>'+T('बैन किए गए यूज़र','Banned users')+'</b><div style="display:flex;gap:6px;margin:8px 0"><input id="ubi" placeholder="UID" style="flex:1 1 auto;min-width:0;width:auto;padding:10px"><button class="btn" style="margin:0;width:auto;flex:none;padding:10px 18px" onclick="admUnbanIn()">'+T('अनबैन','Unban')+'</button></div><div id="amb" class="muted">...</div><details style="margin-top:8px"><summary class="muted">'+T('बैन का रिकॉर्ड','Ban history')+'</summary><div style="margin-top:6px"><button class="lang" onclick="admBanLogClr()">🗑️ '+T('हिस्ट्री डिलीट करें','Delete history')+'</button></div><div id="amh" class="muted" style="font-size:12px;margin-top:6px"></div></details></div><div class="card"><b>🧹 '+T('पुराने रूम की सफ़ाई','Old rooms clean-up')+'</b><p class="muted" style="font-size:12px">'+T('24 घंटे से बंद पड़े रूम, चैट और वॉइस डेटा हटाता है (अपने-आप भी चलता है)।','Removes rooms, chats and voice data idle for 24 hours (also runs by itself).')+'</p><button class="btn ghost" onclick="gyRoomClean(1)">🧹 '+T('अभी साफ़ करें','Clean now')+'</button><div id="amrc" class="muted" style="font-size:12px;margin-top:6px"></div></div>':'');
- document.body.appendChild(d);document.body.style.overflow='hidden';admLoad()}
-function admLoad(){if(!isMod())return;var u=document.getElementById('amu'),a=window.GYX&&GYX.au&&GYX.au();if(u)u.textContent='UID: '+(a?a.uid:'-');admTabs();admReports();admSupport();if(isAdmin()){admStats();admBans();admClean();admNotice();admUsage();admErrs();admCoins()}}
+ var d=document.createElement('div');d.id='amo';d.setAttribute('role','dialog');d.style.cssText='position:fixed;left:0;right:0;top:0;bottom:0;z-index:70;background:var(--bg);overflow:auto;padding:12px 16px 48px';
+ document.body.appendChild(d);document.body.style.overflow='hidden';ADM.pg='home';ADM.hp=0;admShell()}
+function admPg(p){if(!isMod())return;if(p!=='rep'&&!isAdmin())return;ADM.pg=p;try{history.pushState({},'');ADM.hp=1}catch(e){ADM.hp=0}admShell()}
+function admBack(){if(ADM.pg&&ADM.pg!=='home'){if(ADM.hp){history.back()}else{ADM.pg='home';admShell()}return}admClose()}
+function admShell(){var o=document.getElementById('amo');if(!o)return;var F=isAdmin(),p=ADM.pg||'home',m=ADM_PG[p]||ADM_PG.home,b='border:1px solid var(--line);background:var(--card);border-radius:12px;padding:6px 16px;font-size:20px;font-weight:800';
+ o.innerHTML='<div style="display:flex;align-items:center;gap:10px;margin-bottom:8px"><button onclick="admBack()" aria-label="Back" style="'+b+';font-size:22px">‹</button><b style="font-size:20px">'+m[0]+' '+T(m[1],m[2])+'</b><button onclick="admLoad()" aria-label="Refresh" style="'+b+';margin-left:auto">↻</button></div>'+(p==='home'?'<p class="muted" id="amu" style="word-break:break-all;font-size:12px"></p>':'')+admBody(p,F);
+ o.scrollTop=0;admLoad()}
+function admBody(p,F){var h='';
+ if(p==='home'){
+  if(F)h+=navRow('🏆',T('मासिक परीक्षा नतीजे','Monthly exam results'),T('विजेता: नाम, ज़िला, राज्य','Winners: name, district, state'),"admPg('exam')");
+  h+=navRow('📩',T('रिपोर्ट और सपोर्ट','Reports & support'),'<span id="amnc">'+(ADM.nc?ADM.nc+' '+T('नई','new'):'...')+'</span>',"admPg('rep')");
+  if(F)h+=navRow('📊',T('यूज़र और आँकड़े','Users & stats'),T('एक्टिव यूज़र, सेक्शन, UID जाँच, कॉइन्स','Active users, sections, UID check, coins'),"admPg('stat')")
+   +navRow('📢',T('सूचना','Notice'),T('सभी यूज़र को संदेश','Message to all users'),"admPg('note')")
+   +navRow('🚫',T('बैन किए गए यूज़र','Banned users'),T('बैन, अनबैन और रिकॉर्ड','Ban, unban and history'),"admPg('ban')")
+   +navRow('🛠️',T('रखरखाव','Maintenance'),T('ऐप एरर, पुराने रूम की सफ़ाई','App errors, old room clean-up'),"admPg('tool')");
+  return h}
+ if(!F&&p!=='rep')return '';
+ if(p==='exam')return '<div class="card" style="margin-top:0"><div style="display:flex;align-items:center;gap:8px"><button class="lang" style="padding:6px 16px;font-size:18px" onclick="admExM(-1)">‹</button><b id="aexm" style="flex:1;text-align:center;font-size:17px"></b><button class="lang" style="padding:6px 16px;font-size:18px" onclick="admExM(1)">›</button></div>'
+  +'<input id="aexq" type="search" placeholder="'+T('नाम / ज़िला / राज्य खोजें','Search name / district / state')+'" oninput="admExDraw()" style="width:100%;box-sizing:border-box;margin-top:8px;padding:10px">'
+  +'<div id="aexs" class="muted" style="margin:8px 0;font-size:13px"></div>'
+  +'<div style="display:flex;gap:8px"><button class="btn" style="margin:0;flex:1" onclick="admExCopy(\'win\')">🏆 '+T('टॉप 3 कॉपी','Copy top 3')+'</button><button class="btn ghost" style="margin:0;flex:1" onclick="admExCopy(\'csv\')">📋 '+T('सब CSV कॉपी','Copy all CSV')+'</button></div></div>'
+  +'<div id="aexl"><p class="muted">...</p></div>'
+  +'<p class="muted" style="font-size:12px">'+T('स्कोर की जाँच monthly-papers.js में उस महीने के पेपर से होती है। उस महीने का पेपर फ़ाइल में न हो तो जाँच नहीं होगी।','The score is re-checked against that month paper in monthly-papers.js. If the paper is not in the file, no check is done.')+'</p>';
+ if(p==='rep')return '<div id="amt" style="display:flex;gap:8px;margin:8px 0"></div><div id="amsp"></div><div id="aml"><p class="muted">...</p></div>';
+ if(p==='stat')return '<div class="card" style="margin-top:0"><b>📊 '+T('एक्टिव यूज़र','Active users')+'</b><div id="ams" class="muted" style="margin-top:6px">...</div><div id="amg" style="margin-top:10px"></div></div>'
+  +'<div class="card"><b>📈 '+T('सबसे ज़्यादा खुले हिस्से','Most used sections')+'</b><div id="amus" class="muted" style="margin-top:6px">...</div></div>'
+  +'<div class="card"><b>🔎 '+T('यूज़र जाँचें','Look up a user')+'</b><div style="display:flex;gap:6px;margin:8px 0"><input id="amq" placeholder="UID" style="flex:1 1 auto;min-width:0;width:auto;padding:10px"><button class="btn" style="margin:0;width:auto;flex:none;padding:10px 18px" onclick="admUser()">'+T('देखें','Check')+'</button></div><div id="amqr" class="muted" style="font-size:13px"></div></div>'
+  +'<div class="card"><b>🪙 '+T('कॉइन्स जाँच (टॉप 20)','Coins check (top 20)')+'</b><div id="amco" class="muted" style="margin-top:6px">...</div></div>';
+ if(p==='note')return '<div class="card" style="margin-top:0"><b>📢 '+T('सभी यूज़र को सूचना','Notice to all users')+'</b><p class="muted" id="amns" style="font-size:12px;margin:4px 0">...</p><textarea id="amni" maxlength="300" rows="3" style="width:100%;box-sizing:border-box" placeholder="'+T('जैसे: नया मॉक टेस्ट आ गया है!','e.g. A new mock test is live!')+'"></textarea><div style="display:flex;gap:8px;margin-top:6px"><button class="btn" style="margin:0;flex:1" onclick="admNoticeSet(1)">'+T('भेजें','Publish')+'</button><button class="btn ghost" style="margin:0;flex:1" onclick="admNoticeSet(0)">'+T('हटाएँ','Remove')+'</button></div></div>';
+ if(p==='ban')return '<div class="card" style="margin-top:0"><b>'+T('बैन किए गए यूज़र','Banned users')+'</b><div style="display:flex;gap:6px;margin:8px 0"><input id="ubi" placeholder="UID" style="flex:1 1 auto;min-width:0;width:auto;padding:10px"><button class="btn" style="margin:0;width:auto;flex:none;padding:10px 18px" onclick="admUnbanIn()">'+T('अनबैन','Unban')+'</button></div><div id="amb" class="muted">...</div><details style="margin-top:8px"><summary class="muted">'+T('बैन का रिकॉर्ड','Ban history')+'</summary><div style="margin-top:6px"><button class="lang" onclick="admBanLogClr()">🗑️ '+T('हिस्ट्री डिलीट करें','Delete history')+'</button></div><div id="amh" class="muted" style="font-size:12px;margin-top:6px"></div></details></div>';
+ if(p==='tool')return '<div class="card" style="margin-top:0"><b>🐞 '+T('ऐप एरर (7 दिन)','App errors (7 days)')+'</b><div id="amer" class="muted" style="margin-top:6px">...</div><button class="btn ghost" style="margin-top:8px" onclick="admErrClr()">🧹 Clear errors</button></div>'
+  +'<div class="card"><b>🧹 '+T('पुराने रूम की सफ़ाई','Old rooms clean-up')+'</b><p class="muted" style="font-size:12px">'+T('24 घंटे से बंद पड़े रूम, चैट और वॉइस डेटा हटाता है (अपने-आप भी चलता है)।','Removes rooms, chats and voice data idle for 24 hours (also runs by itself).')+'</p><button class="btn ghost" onclick="gyRoomClean(1)">🧹 '+T('अभी साफ़ करें','Clean now')+'</button><div id="amrc" class="muted" style="font-size:12px;margin-top:6px"></div></div>';
+ return ''}
+function admLoad(){if(!isMod())return;var p=ADM.pg||'home',F=isAdmin(),u=document.getElementById('amu'),a=window.GYX&&GYX.au&&GYX.au();if(u)u.textContent='UID: '+(a?a.uid:'-');
+ if(p==='rep'){admTabs();admReports();admSupport()}
+ else if(p==='home'){admCount();if(F)admClean()}
+ else if(!F)return;
+ else if(p==='stat'){admStats();admUsage();admCoins()}
+ else if(p==='note')admNotice();
+ else if(p==='ban')admBans();
+ else if(p==='tool')admErrs();
+ else if(p==='exam')admExam()}
+function admCount(){Promise.all([pcFb('GET',undefined,'!reports',admQ()+'&limitToLast=50'),pcFb('GET',undefined,'!support',admQ()+'&limitToLast=50')]).then(function(r){var n=0;r.forEach(function(o){if(o&&!o.error&&typeof o==='object')Object.keys(o).forEach(function(k){if(o[k]&&o[k].st!=='done')n++})});ADM.nc=n;var e=document.getElementById('amnc');if(e)e.textContent=n?n+' '+T('नई','new'):T('कोई नई नहीं','Nothing new')}).catch(function(){})}
+/* ===== एडमिन: मासिक परीक्षा के नतीजे और विजेता / Monthly exam results & winners ===== */
+function admCopy(t){try{navigator.clipboard.writeText(t).then(function(){note(T('कॉपी हो गया','Copied'))},function(){note(T('कॉपी नहीं हुआ','Could not copy'))});return}catch(e){}note(T('कॉपी नहीं हुआ','Could not copy'))}
+function admExMk(d){var m=d.getMonth()+1;return d.getFullYear()+'-'+(m<10?'0':'')+m}
+function admExName(k){var p=String(k).split('-');return exMon(new Date(+p[0],+p[1]-1,1))}
+function admExam(){if(!ADM.exm)ADM.exm=admExMk(new Date());admExLoad()}
+function admExM(n){var p=(ADM.exm||admExMk(new Date())).split('-');ADM.exm=admExMk(new Date(+p[0],+p[1]-1+n,1));admExLoad()}
+function admExLoad(){var l=document.getElementById('aexl'),t=document.getElementById('aexm');if(!l||!t||!isAdmin())return;var k=ADM.exm;t.textContent=admExName(k);l.innerHTML='<p class="muted">...</p>';ADM.exr=[];
+ pcFb('GET',undefined,'!examres/'+k).then(function(r){if(k!==ADM.exm)return;
+  if(r&&r.error){l.innerHTML='<div class="card"><b style="color:var(--bad)">'+T('नतीजे नहीं खुले: ','Could not load: ')+esc2(String(r.error))+'</b><p class="muted">'+T('Firebase rules में examres जोड़ें, ताकि एडमिन पढ़ सके।','Add the examres rule in Firebase so the admin can read it.')+'</p></div>';return}
+  if(r&&typeof r==='object')Object.keys(r).forEach(function(u){var v=r[u];if(v&&typeof v==='object'){v.u=u;ADM.exr.push(v)}});
+  admExRank();admExDraw()}).catch(function(e){if(k===ADM.exm)l.innerHTML='<p class="muted">'+esc2(admNet(e))+'</p>'})}
+function admExVer(k,v){var p=exPaperK(k);if(!p||!v.an)return null;var a=String(v.an).split(',').map(Number);if(a.length!==p.qs.length)return {bad:1};var r=0,w=0;
+ p.qs.forEach(function(q,i){var x=a[i];if(x>=0){if(x===q.a)r++;else w++}});var ng=(p.neg!==null&&p.neg!==undefined)?p.neg:MEX.def[2];return {r:r,w:w,s:r-ng*w}}
+function admExRank(){var k=ADM.exm;(ADM.exr||[]).forEach(function(v){var c=admExVer(k,v),s=+v.sc||0;v._bad='';v._ok=0;
+  if(c&&!c.bad){if(Math.abs(c.s-s)>0.011)v._bad=T('भेजा हुआ स्कोर ','Submitted score ')+exSc(s)+T(', जाँचा हुआ ',', verified ')+exSc(c.s);else v._ok=1;s=c.s;v.r=c.r;v.w=c.w}
+  else if(c&&c.bad)v._bad=T('जवाब पेपर से मेल नहीं खाते','Answers do not match the paper');
+  v._s=s});
+ ADM.exr.sort(function(x,y){return y._s-x._s||(+x.tm||9e9)-(+y.tm||9e9)||(+x.ts||0)-(+y.ts||0)})}
+function admExDraw(){var l=document.getElementById('aexl');if(!l)return;var q=((document.getElementById('aexq')||{}).value||'').toLowerCase().trim(),a=ADM.exr||[],s=document.getElementById('aexs');
+ if(s)s.textContent=a.length?a.length+' '+T('प्रतिभागी','participants')+' · '+T('रैंक: ज़्यादा स्कोर, फिर कम समय','Rank: higher score, then less time'):T('इस महीने का कोई नतीजा नहीं','No result for this month');
+ var h='';a.forEach(function(v,i){if(q&&[v.n,v.dt,v.st,v.nk,v.id,v.em].join(' ').toLowerCase().indexOf(q)<0)return;h+=admExRow(v,i)});
+ l.innerHTML=h||'<p class="muted">'+T('कोई नतीजा नहीं','No results')+'</p>'}
+function admExRow(v,i){var m=i<3?['🥇','🥈','🥉'][i]:'#'+(i+1),tm=+v.tm>0?Math.floor(v.tm/60)+':'+('0'+(v.tm%60)).slice(-2):'-';
+ return '<div class="card"><div style="display:flex;gap:10px;align-items:flex-start"><b style="font-size:22px;min-width:38px;text-align:center">'+m+'</b><div style="flex:1;min-width:0"><b style="font-size:17px;word-break:break-word">'+esc2(v.n||'-')+'</b>'
+  +'<div>'+esc2(v.dt||'-')+', '+esc2(v.st||'-')+'</div>'
+  +'<div style="margin-top:4px"><b>'+exSc(v._s)+' / '+(+v.nq||'-')+'</b> · ✔'+(+v.r||0)+' ✘'+(+v.w||0)+' · ⏱ '+tm+(v._ok?' <span style="color:var(--good)">✓ '+T('जाँचा','verified')+'</span>':'')+'</div>'
+  +(v._bad?'<div style="color:var(--bad);font-size:13px">⚠️ '+esc2(v._bad)+'</div>':'')
+  +'<div class="muted" style="font-size:12px;word-break:break-all;margin-top:4px">'+esc2(v.id||'')+' · '+esc2(v.em||'')+'<br>UID: '+esc2(v.u)+'</div></div></div>'
+  +'<div style="display:flex;gap:8px;margin-top:8px"><button class="btn ghost" style="margin:0;flex:1;padding:8px" onclick="admExCp('+i+')">📋 '+T('कॉपी','Copy')+'</button><button class="btn ghost" style="margin:0;flex:1;padding:8px" onclick="admExUid('+i+')">🔎 '+T('यूज़र जाँचें','Look up')+'</button></div></div>'}
+function admExCp(i){var v=(ADM.exr||[])[i];if(!v)return;admCopy('#'+(i+1)+' | '+(v.n||'')+' | '+(v.dt||'')+', '+(v.st||'')+' | '+exSc(v._s)+'/'+(v.nq||'')+' | '+(v.em||'')+' | '+(v.id||'')+' | UID '+v.u)}
+function admExUid(i){var v=(ADM.exr||[])[i];if(!v)return;admPg('stat');setTimeout(function(){var e=document.getElementById('amq');if(e){e.value=v.u;admUser()}},60)}
+function admExCopy(k){var a=ADM.exr||[];if(!a.length){note(T('इस महीने का कोई नतीजा नहीं','No result for this month'));return}
+ if(k==='win'){admCopy('🏆 '+T('मासिक परीक्षा','Monthly Exam')+' · '+admExName(ADM.exm)+'\n'+a.slice(0,3).map(function(v,i){return ['🥇','🥈','🥉'][i]+' '+(v.n||'-')+' ('+(v.dt||'-')+', '+(v.st||'-')+') · '+exSc(v._s)+'/'+(v.nq||'-')}).join('\n'));return}
+ var q=function(x){var t=String(x==null?'':x);if(/^[=+\-@]/.test(t))t="'"+t;return '"'+t.replace(/"/g,'""')+'"'};
+ admCopy(['Rank','Name','District','State','Score','Total','Right','Wrong','Seconds','ID','Email','UID'].join(',')+'\n'+a.map(function(v,i){return [i+1,v.n,v.dt,v.st,exSc(v._s),v.nq,v.r,v.w,v.tm,v.id,v.em,v.u].map(q).join(',')}).join('\n'))}
 function admTabs(){var t=document.getElementById('amt');if(!t)return;t.innerHTML=[['new',T('नई','New')],['done',T('निपटाई हुई','Done')]].map(function(x){var on=ADM.tab===x[0];return '<button class="'+(on?'btn':'btn ghost')+'" style="margin:0;flex:1;padding:10px" onclick="admTab(\''+x[0]+'\')">'+x[1]+'</button>'}).join('')}
 function admTab(t){ADM.tab=t;admTabs();admRepDraw();admSupDraw()}
 function admBadge(){var n=0;[ADM.list,ADM.sup].forEach(function(o){Object.keys(o||{}).forEach(function(k){if(o[k]&&o[k].st!=='done')n++})});ADM.nc=n;try{localStorage.setItem('gy_admn',n)}catch(e){}}
@@ -3249,7 +3321,7 @@ function admCoins(){if(!document.getElementById('amco')||!isAdmin())return;
  .catch(function(x){var e=document.getElementById('amco');if(e)e.textContent=admNet(x)})}
 function admClean2(){[['!usage',60],['!errs',30]].forEach(function(p){pcFb('GET',undefined,p[0],'shallow=true').then(function(r){var c=gyDay(Date.now()-p[1]*864e5);if(r&&!r.error&&typeof r==='object')Object.keys(r).forEach(function(d){if(d<c)pcFb('DELETE',undefined,p[0]+'/'+d).catch(function(){})})}).catch(function(){})})}
 function delMail(){var a=window.GYX&&GYX.au&&GYX.au();location.href='mailto:'+DEL_EMAIL+'?subject='+encodeURIComponent('Gyan App - account deletion request')+'&body='+encodeURIComponent('Please delete my Gyan App account.\nRegistered email: '+((a&&a.email)||'')+'\nUser ID: '+((a&&a.uid)||'')+'\n')}
-var _amp=window.onpopstate;window.onpopstate=function(e){if(document.getElementById('amo')){admClose();return}if(typeof _amp==='function')return _amp.call(window,e)};
+var _amp=window.onpopstate;window.onpopstate=function(e){if(document.getElementById('amo')){if(ADM.pg&&ADM.pg!=='home'){ADM.pg='home';ADM.hp=0;admShell();return}admClose();return}if(typeof _amp==='function')return _amp.call(window,e)};
 // ===== शेयर / Share =====
 var APP_URL='https://sidhhi22680.github.io/Gyan-App/'; /* Play Store पर आने के बाद यहाँ Play Store का लिंक डालें / put the Play Store link here later */
 function shareGo(text){
@@ -3335,7 +3407,8 @@ function mexCheck(){var L=window.MONTHLY_EXAMS,t=[];
  if(!window.MONTHLY_EXAMS_OK||!L)t.push('❌ monthly-papers.js नहीं मिली या उसमें गलती है (कोई , ] } या quote छूटा है)');
  else Object.keys(L).sort().forEach(function(k){var r=mexParse(L[k]),b=r.bad.slice();if(!/^\d{4}-(0[1-9]|1[0-2])$/.test(k))b.unshift('नाम '+k+' गलत है, YYYY-MM लिखें (जैसे 2026-12)');else if(r.qs.length<5)b.push('कम से कम 5 सही सवाल चाहिए');t.push((b.length?'⚠️ ':'✅ ')+k+': '+r.qs.length+' सवाल ठीक'+(b.length?'\n    '+b.join('\n    '):''))});
  alert(t.join('\n')||'कोई पेपर नहीं मिला')}
-function exPaper(){var L=window.MONTHLY_EXAMS,p=L&&L[mexKey()];if(!p)return null;
+function exPaper(){return exPaperK(mexKey())}
+function exPaperK(k){var L=window.MONTHLY_EXAMS,p=L&&L[k];if(!p)return null;
  if(!p._c){var r=mexParse(p);p._c=r.qs.length>=5?{qs:r.qs,min:+p.minutes>0?+p.minutes:0,neg:(typeof p.negative==='number'&&p.negative>=0)?p.negative:null,title:p.title?String(p.title):''}:{qs:[]}}
  return p._c.qs.length?p._c:null}
 function exApply(){var c=exPaper();EX_N=c?c.qs.length:MEX.def[0];EX_MIN=c&&c.min?c.min:MEX.def[1];EX_NEG=c&&c.neg!==null?c.neg:MEX.def[2]}
@@ -3362,8 +3435,34 @@ function exDur(h){var t=Math.round(EX_MIN*60),m=Math.floor(t/60),x=t%60;return h
 function exTL(P){return Math.max(0,Math.floor((P.start+(P.min||EX_MIN)*60000-Date.now())/1000))}
 function exFmt(s){var m=Math.floor(s/60),x=s%60;return (m<10?'0':'')+m+':'+(x<10?'0':'')+x}
 function exStart(){if(MEX.st==='loading'){note(T('पेपर लोड हो रहा है, 2 सेकंड बाद फिर दबाएँ','Loading the paper, please tap again in 2 seconds'));return}var qs=exBuild();if(qs.length<5){note(T('अभी पर्याप्त सवाल नहीं हैं','Not enough questions yet'));return}
- var cp=exPaper();exPut(exCur(),{n:qs.length,qs:qs,ans:qs.map(function(){return -1}),i:0,start:Date.now(),done:false,min:cp&&cp.min||undefined,neg:cp&&cp.neg!==null?cp.neg:undefined});EX.rev=false;window.scrollTo(0,0);render()}
-function exGrade(P){var r=0,w=0,s=0;P.qs.forEach(function(q,i){var a=P.ans[i];if(a<0)s++;else if(a===q.a)r++;else w++});P.right=r;P.wrong=w;P.skip=s;P.score=r-(P.neg!==undefined?P.neg:EX_NEG)*w;P.done=true;P.end=Math.min(Date.now(),P.start+(P.min||EX_MIN)*60000);exPut(exCur(),P);return P}
+ if(!lbUid()){note(T('परीक्षा देने के लिए पहले लॉगिन करें','Please log in to take the exam'));return}
+ var o=epGet();if(!(o.fn&&o.dt&&o.stt)){epDlg('exid');return}
+ if(navigator.onLine===false){note(T('इंटरनेट चालू करें: नतीजा दर्ज करने के लिए ज़रूरी है','Turn on internet: needed to record your result'));return}
+ exChk()}
+/* ===== परीक्षा से पहले पहचान: नाम, ज़िला, राज्य / identity before the exam ===== */
+var EX_ST=[['आंध्र प्रदेश','Andhra Pradesh'],['अरुणाचल प्रदेश','Arunachal Pradesh'],['असम','Assam'],['बिहार','Bihar'],['छत्तीसगढ़','Chhattisgarh'],['गोवा','Goa'],['गुजरात','Gujarat'],['हरियाणा','Haryana'],['हिमाचल प्रदेश','Himachal Pradesh'],['झारखंड','Jharkhand'],['कर्नाटक','Karnataka'],['केरल','Kerala'],['मध्य प्रदेश','Madhya Pradesh'],['महाराष्ट्र','Maharashtra'],['मणिपुर','Manipur'],['मेघालय','Meghalaya'],['मिज़ोरम','Mizoram'],['नागालैंड','Nagaland'],['ओडिशा','Odisha'],['पंजाब','Punjab'],['राजस्थान','Rajasthan'],['सिक्किम','Sikkim'],['तमिलनाडु','Tamil Nadu'],['तेलंगाना','Telangana'],['त्रिपुरा','Tripura'],['उत्तर प्रदेश','Uttar Pradesh'],['उत्तराखंड','Uttarakhand'],['पश्चिम बंगाल','West Bengal'],['अंडमान और निकोबार द्वीपसमूह','Andaman and Nicobar Islands'],['चंडीगढ़','Chandigarh'],['दादरा और नगर हवेली व दमन और दीव','Dadra and Nagar Haveli and Daman and Diu'],['दिल्ली','Delhi'],['जम्मू और कश्मीर','Jammu and Kashmir'],['लद्दाख','Ladakh'],['लक्षद्वीप','Lakshadweep'],['पुदुचेरी','Puducherry']];
+function exStSel(id,cur){return '<select id="'+id+'" style="width:100%;padding:12px;margin-bottom:8px;font-size:16px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink)"><option value="">'+T('राज्य चुनें','Select state')+'</option>'+EX_ST.map(function(x){return '<option value="'+x[1]+'"'+(cur===x[1]?' selected':'')+'>'+T(x[0],x[1])+'</option>'}).join('')+'</select>'}
+function exIdSave(){var n=(document.getElementById('exn').value||'').trim().replace(/\s+/g,' '),d=(document.getElementById('exd').value||'').trim().replace(/\s+/g,' '),st=document.getElementById('exs').value;
+ if(n.length<3){note(T('पूरा नाम लिखें','Enter your full name'));return}
+ if(d.length<2){note(T('ज़िला लिखें','Enter your district'));return}
+ if(!st){note(T('राज्य चुनें','Select your state'));return}
+ var o=epGet();o.fn=n;o.dt=d;o.stt=st;epSave(o);epDlgClose();exStart()}
+/* इस महीने नतीजा पहले से दर्ज हो तो दोबारा परीक्षा नहीं (ऐप डेटा साफ़ करने पर भी) / one attempt per month even after clearing app data */
+function exChk(){if(EX.chk)return;var a=window.GYX&&GYX.au&&GYX.au();if(!a||!a.uid)return;EX.chk=1;
+ pcFb('GET',undefined,'!examres/'+exKeyM({start:Date.now()})+'/'+a.uid).then(function(r){EX.chk=0;if(r&&!r.error&&typeof r==='object'&&r.sc!==undefined){note(T('आप इस महीने की परीक्षा दे चुके हैं','You have already taken this month exam'));return}exBegin()}).catch(function(){EX.chk=0;exBegin()})}
+function exBegin(){var qs=exBuild();if(qs.length<5)return;var cp=exPaper(),o=epGet();
+ exPut(exCur(),{n:qs.length,qs:qs,ans:qs.map(function(){return -1}),i:0,start:Date.now(),done:false,min:cp&&cp.min||undefined,neg:cp&&cp.neg!==null?cp.neg:undefined,who:{fn:o.fn,dt:o.dt,stt:o.stt}});EX.rev=false;window.scrollTo(0,0);render()}
+function exGrade(P){var r=0,w=0,s=0;P.qs.forEach(function(q,i){var a=P.ans[i];if(a<0)s++;else if(a===q.a)r++;else w++});P.right=r;P.wrong=w;P.skip=s;P.score=r-(P.neg!==undefined?P.neg:EX_NEG)*w;P.done=true;P.end=Math.min(Date.now(),P.start+(P.min||EX_MIN)*60000);exPut(exCur(),P);setTimeout(exSync,300);return P}
+/* ===== नतीजा Firebase में भेजना: नाम + ज़िला + राज्य के साथ (सिर्फ़ एडमिन पढ़ सकता है) / send result with identity ===== */
+function exKeyM(P){var d=new Date(P&&P.start||Date.now()),m=d.getMonth()+1;return d.getFullYear()+'-'+(m<10?'0':'')+m}
+function exSync(){var P=exGet(exCur());if(!P||!P.done||P.sent||EX.sy)return;var a=window.GYX&&GYX.au&&GYX.au();if(!a||!a.uid||navigator.onLine===false)return;
+ var o=P.who||epGet(),t=Math.max(1,Math.round(((P.end||Date.now())-P.start)/1000)),k=exKeyM(P),u=a.uid;EX.sy=1;
+ var rec={n:String(o.fn||'').slice(0,40),dt:String(o.dt||'').slice(0,40),st:String(o.stt||'').slice(0,40),nk:String(pcName()).slice(0,14),id:lbId(),em:String(a.email||'').slice(0,80),sc:P.score,r:P.right,w:P.wrong,k:P.skip,nq:P.n,tm:t,an:P.ans.join(','),ts:{'.sv':'timestamp'}};
+ var ok=function(){var Q=exGet(exCur());if(Q){Q.sent=1;exPut(exCur(),Q)}var e=document.getElementById('exsent');if(e)e.textContent='✅ '+T('आपका नतीजा दर्ज हो गया','Your result is recorded')};
+ pcFb('PUT',rec,'!examres/'+k+'/'+u).then(function(r){EX.sy=0;if(r&&!r.error){ok();return}
+  return pcFb('GET',undefined,'!examres/'+k+'/'+u).then(function(g){if(g&&!g.error&&g.sc!==undefined)ok()})}).catch(function(){EX.sy=0})}
+function exSentHTML(P){if(!P.sent)setTimeout(exSync,600);return '<p class="muted" id="exsent" style="font-size:13px">'+(P.sent?'✅ '+T('आपका नतीजा दर्ज हो गया','Your result is recorded'):'⏳ '+T('नतीजा दर्ज हो रहा है... इंटरनेट चालू रखें','Recording your result... keep internet on'))+'</p>'}
+window.addEventListener('online',function(){setTimeout(exSync,1500)});setTimeout(exSync,9000);
 function exFinish(){var P=exGet(exCur());if(!P||P.done)return;exGrade(P);EX.rev=false;window.scrollTo(0,0);render()}
 function exAns(k){var P=exGet(exCur());if(!P||P.done)return;if(exTL(P)<=0){exFinish();return}P.ans[P.i]=(P.ans[P.i]===k?-1:k);exPut(exCur(),P);var y=window.scrollY;render();window.scrollTo(0,y)}
 function exGo(n){var P=exGet(exCur());if(!P||P.done)return;P.i=Math.max(0,Math.min(P.n-1,n));exPut(exCur(),P);window.scrollTo(0,0);render()}
@@ -3478,6 +3577,7 @@ function exView0(){var d=new Date(),P=exGet(exCur()),h='';if(!P)exApply();
    +'<li>'+T('समय: '+exDur(1)+'। शुरू होने के बाद रुकता नहीं, ऐप बंद करने पर भी चलता रहेगा','Time: '+exDur(0)+'. Once started it does not pause, even if you close the app')+'</li>'
    +'<li>'+T('सही +1, गलत −'+EX_NEG+', छोड़ने पर 0','Correct +1, wrong −'+EX_NEG+', skipped 0')+'</li>'
    +'<li>'+T('इस महीने सबका पेपर एक ही है। स्कोर सिर्फ़ एक बार दर्ज होगा','Everyone gets the same paper this month. Your score is recorded once')+'</li>'
+   +'<li>'+T('परीक्षा शुरू करने से पहले आपका नाम, ज़िला और राज्य लिया जाएगा। इनका उपयोग सिर्फ़ विजेता की पहचान और इनाम देने के लिए होगा।','Your name, district and state are taken before the exam. They are used only to identify winners and give prizes.')+'</li>'
    +'<li>'+T('नई परीक्षा अगले महीने की 1 तारीख से','New exam from the 1st of next month')+'</li></ul>'
    +'<button class="btn" onclick="exStart()">'+T('परीक्षा शुरू करें','Start exam')+'</button></div>'+exHistHTML();
  }else if(!P.done){
@@ -3492,7 +3592,7 @@ function exView0(){var d=new Date(),P=exGet(exCur()),h='';if(!P)exApply();
  }else{
   var mins=(function(){var t=Math.max(1,Math.round((P.end-P.start)/1000)),m=Math.floor(t/60),x=t%60;return m+':'+(x<10?'0':'')+x})();
   h='<h2>🏆 '+exMon(d)+'</h2><div class="card" style="text-align:center"><p class="muted">'+T('आपका स्कोर','Your score')+'</p><div class="big">'+exSc(P.score)+'<span class="muted"> / '+P.n+'</span></div>'
-   +'<p>'+T('सही','Right')+': '+P.right+' · '+T('गलत','Wrong')+': '+P.wrong+' · '+T('छोड़े','Skipped')+': '+P.skip+'</p><p class="muted">'+T('समय लगा: ','Time taken: ')+mins+' '+T('मिनट:सेकंड','min:sec')+'</p></div>'
+   +'<p>'+T('सही','Right')+': '+P.right+' · '+T('गलत','Wrong')+': '+P.wrong+' · '+T('छोड़े','Skipped')+': '+P.skip+'</p><p class="muted">'+T('समय लगा: ','Time taken: ')+mins+' '+T('मिनट:सेकंड','min:sec')+'</p>'+exSentHTML(P)+'</div>'
    +'<button class="btn" onclick="exRev()">'+(EX.rev?T('जवाब छिपाएँ','Hide answers'):T('सही जवाब देखें','Review answers'))+'</button>';
   if(EX.rev)h+=P.qs.map(function(q,i){var a=P.ans[i],st=a<0?'⏭️ '+T('छोड़ा','Skipped'):a===q.a?'✅ '+T('सही','Correct'):'❌ '+T('गलत','Wrong');
    return '<div class="card"><p class="muted">'+(i+1)+'. '+st+' · '+exLab(q)+'</p><b>'+pick(q.q)+'</b>'+q.o.map(function(o,k){var c='opt';if(k===q.a)c+=' good';else if(k===a)c+=' bad';return '<div class="'+c+'">'+pick(o)+'</div>'}).join('')+(q.e?'<p class="muted">💡 '+pick(q.e)+'</p>':'')+'</div>'}).join('');
@@ -3759,6 +3859,10 @@ function epView(){var a=GYX.au(),o=epGet(),nm=(o.nick||'').trim()||a.name||'Play
  +epRow(T('अवतार','Avatar'),avHTML(40,30),"epDlg('av')")
  +epRow(T('उपनाम','Nickname'),esc2(nm),"epDlg('nick')")
  +epRow(T('यूज़र ID','User ID'),esc2(lbId()),"epCopy()")
++'</div><div class="card" style="padding:4px 14px"><p class="muted" style="margin:10px 4px 0;font-size:13px">'+T('मासिक परीक्षा के लिए (विजेता की पहचान)','For the monthly exam (to identify winners)')+'</p>'
+  +epRow(T('पूरा नाम','Full name'),esc2(o.fn||T('भरें','Fill in')),"epDlg('fn')")
+  +epRow(T('ज़िला','District'),esc2(o.dt||T('भरें','Fill in')),"epDlg('dt')")
+  +epRow(T('राज्य','State'),esc2(o.stt||T('चुनें','Select')),"epDlg('stt')")
  +'</div><div class="card" style="padding:4px 14px">'
  +epRow(T('लिंग','Gender'),gl[o.g]||T('चुनें','Select'),"epDlg('g')")
  +epRow(T('जन्मदिन','Birthday'),esc2(o.bd?o.bd.replace(/-/g,'/'):T('चुनें','Select')),"epDlg('bd')")
@@ -3774,6 +3878,10 @@ function epDlg(k){epDlgClose();var o=epGet(),b='',ttl='',bs='display:block;width
  else if(k==='rg'){ttl=T('क्षेत्र','Region');b='<input id="epi" maxlength="30" value="'+esc2(o.rg||'India')+'"><button class="btn" onclick="epSet(\'rg\',document.getElementById(\'epi\').value.trim())">'+T('सेव','Save')+'</button>'}
  else if(k==='bd'){ttl=T('जन्मदिन','Birthday');b='<input id="epi" type="date" max="'+new Date().toISOString().slice(0,10)+'" value="'+esc2(o.bd||'')+'"><button class="btn" onclick="epSet(\'bd\',document.getElementById(\'epi\').value)">'+T('सेव','Save')+'</button>'}
  else if(k==='g'){ttl=T('लिंग','Gender');b=[['m',T('पुरुष','Male')],['f',T('महिला','Female')],['o',T('अन्य','Other')]].map(function(x){return '<button style="'+bs+'" onclick="epSet(\'g\',\''+x[0]+'\')">'+x[1]+(o.g===x[0]?' ✓':'')+'</button>'}).join('')}
+else if(k==='fn'){ttl=T('पूरा नाम','Full name');b='<input id="epi" maxlength="40" value="'+esc2(o.fn||'')+'" placeholder="'+T('बैंक खाते जैसा नाम','Name as on bank account')+'"><button class="btn" onclick="epSet(\'fn\',document.getElementById(\'epi\').value.trim())">'+T('सेव','Save')+'</button>'}
+ else if(k==='dt'){ttl=T('ज़िला','District');b='<input id="epi" maxlength="40" value="'+esc2(o.dt||'')+'"><button class="btn" onclick="epSet(\'dt\',document.getElementById(\'epi\').value.trim())">'+T('सेव','Save')+'</button>'}
+ else if(k==='stt'){ttl=T('राज्य','State');b=exStSel('epi',o.stt)+'<button class="btn" onclick="epSet(\'stt\',document.getElementById(\'epi\').value)">'+T('सेव','Save')+'</button>'}
+ else if(k==='exid'){ttl=T('परीक्षा से पहले अपनी जानकारी भरें','Fill in your details before the exam');b='<p class="muted" style="margin:0 0 8px;font-size:13px">'+T('विजेता की पहचान और इनाम देने के लिए। नाम बैंक खाते जैसा लिखें। बाद में प्रोफ़ाइल में बदल सकते हैं।','To identify winners and give prizes. Write the name as on your bank account. You can change it later in Profile.')+'</p><input id="exn" maxlength="40" value="'+esc2(o.fn||'')+'" placeholder="'+T('पूरा नाम','Full name')+'" style="margin-bottom:8px"><input id="exd" maxlength="40" value="'+esc2(o.dt||'')+'" placeholder="'+T('ज़िला','District')+'" style="margin-bottom:8px">'+exStSel('exs',o.stt)+'<button class="btn" onclick="exIdSave()">'+T('सेव करें और शुरू करें','Save and start')+'</button>'}
  var d=document.createElement('div');d.id='epd';d.style.cssText='position:fixed;left:0;right:0;top:0;bottom:0;z-index:90;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center';
  d.onclick=function(e){if(e.target===d)epDlgClose()};
  d.innerHTML='<div class="card" style="max-width:560px;width:100%;margin:0;border-radius:18px 18px 0 0;padding-bottom:calc(14px + env(safe-area-inset-bottom,0px))"><b style="font-size:18px">'+ttl+'</b><div style="margin-top:8px">'+b+'</div></div>';
