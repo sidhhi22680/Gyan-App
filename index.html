@@ -1907,7 +1907,7 @@ function ldConf(c){var D=document,h=$('ldfin');if(!h)return;var r=h.getBoundingC
  for(k=0;k<34;k++){a=Math.random()*Math.PI*2;d=40+Math.random()*80;e=D.createElement('i');e.style.background=k%3===0?HX[c]:cl[k%cl.length];e.style.setProperty('--dx',(Math.cos(a)*d)+'px');e.style.setProperty('--dy',(Math.sin(a)*d-30-Math.random()*40)+'px');e.style.setProperty('--rt',((Math.random()-.5)*900)+'deg');e.style.animationDelay=(Math.random()*.12)+'s';bx.appendChild(e)}
  D.body.appendChild(bx);setTimeout(function(){bx.remove()},1900);
  if(SND){[784,988,1175,1568].forEach(function(f,i){tone(i*.09,f,.16,.1)})}}
-var LDSPD=1.236;/* Ludo goti speed: 1.20 = pichli chaal, 1.236 = usse 3% dheemi */
+var LDSPD=1.26;/* Ludo goti speed: 1.20 = pichli chaal, 1.26 = usse 5% dheemi */
 /* ===== goti kati to: piu awaaz + luDhakti hui ghar me band + 4 chappal ===== */
 var CAPH={};
 var SLP='<svg viewBox="0 0 46 70" xmlns="http://www.w3.org/2000/svg"><path d="M23 2C34 2 41 14 41 30C41 46 38 64 23 68C8 64 5 46 5 30C5 14 12 2 23 2Z" fill="#2f7fd0" stroke="#173f73" stroke-width="2.5"/><path d="M23 7C31 7 36 17 36 30C36 43 33 58 23 62C13 58 10 43 10 30C10 17 15 7 23 7Z" fill="#6bb4f5" opacity=".75"/><path d="M8 31Q23 13 38 31L38 40Q23 23 8 40Z" fill="#e8392d" stroke="#8a1c14" stroke-width="1.8"/><circle cx="23" cy="25" r="3" fill="#fff" stroke="#8a1c14" stroke-width="1.2"/></svg>';
