@@ -6862,6 +6862,7 @@ function fadeView(){return '<iframe id="fadef" allow="screen-wake-lock; fullscre
 var _r=window.render;
 window.render=function(){_r.apply(this,arguments);if(tab==='fade'){var f=document.getElementById('fadef');if(!f)return;try{var bin=atob(FADE_B64),u=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);f.srcdoc=new TextDecoder('utf-8').decode(u)}catch(e){f.outerHTML='<p class="err">Fade Notes load nahi hua</p>'}}};
 MODULES.splice(MODULES.map(function(x){return x.id}).indexOf('pp'),0,{id:'fade',icon:'✍️',t:['फेड नोट्स','Fade Notes'],view:fadeView});
+window.render();
 })();
 </script>
 </body>
