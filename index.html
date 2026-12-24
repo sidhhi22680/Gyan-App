@@ -1885,9 +1885,16 @@ function gameUI(){fxCss();FLP=(G.mode==='online'&&!SPEC&&(me==='red'||me==='gree
   '<div class="ldk"><div class="g"><button class="ib" onclick="LudoGame.snd()" aria-label="Sound">'+(SND?'🔊':'🔇')+'</button>'+'</div><div class="g r">'+(on?'<button class="ib" onclick="LudoGame.share()" aria-label="Share link">🔗</button>':'')+'</div></div>'+
   (on?'<div class="lchat"><div class="muted" id="ldvs"></div><div class="msgs" id="ldm" style="display:none"></div><div class="chatrow"><input id="ldi" placeholder="'+tt('मैसेज...','Message...')+'"><button class="btn" style="width:auto;margin:0" onclick="LudoGame.chat()">'+tt('भेजें','Send')+'</button>'+(SPEC?'':'<button class="gyvmb" aria-label="Voice message" onclick="LudoGame.vm()">'+(window.GYVM_ICON||'🎤')+'</button>')+'</div></div>':'')+'</div>';draw();vui();if(SPEC){var vb=$('ldv'),sb=$('ldvs');if(vb)vb.style.display='none';if(sb)sb.textContent='👁 '+tt('आप सिर्फ़ देख रहे हैं (चैट कर सकते हैं)','You are only watching (you can chat)')}}
 function suPost(){try{if(!G||G.mode!=='online'||G.win||!G.code)return;gySeat(G.code,!SPEC&&me?me:'',(G.pl||[]).filter(function(q){return q!==me&&!(G.bots&&G.bots[q])}))}catch(e){}}
+/* Ludo: jo goti andar (beech) pahunch jaye wo board ke beech ke apne rang ke triangle me hi rahe, bahar na dikhe */
+function finPlace(){var fin=$('ldfin');if(!fin)return;var fr=fin.getBoundingClientRect();if(!fr.width)return;var cx=fr.left+fr.width/2,cy=fr.top+fr.height/2,by={};
+[].forEach.call(fin.querySelectorAll('.tk'),function(t){var c=COL.filter(function(k){return t.classList.contains(k)})[0];if(!c)return;(by[c]=by[c]||[]).push(t)});
+Object.keys(by).forEach(function(c){var ux=0,uy=-1,hc=$('ld'+H[c][4]);if(hc){var r=hc.getBoundingClientRect(),dx=r.left+r.width/2-cx,dy=r.top+r.height/2-cy;if(Math.abs(dx)>Math.abs(dy)){ux=dx>0?1:-1;uy=0}else{ux=0;uy=dy>0?1:-1}}
+var qx=-uy,qy=ux,k=by[c].length;
+by[c].forEach(function(t,n){var row=n>>1,col=n%2,pp=(k%2&&n===k-1)?0:(col?.105:-.105),al=k<=2?.3:(row?.4:.24),px=ux*al+qx*pp,py=uy*al+qy*pp;
+t.style.cssText='position:absolute;width:15%;margin:0;left:'+(50+px*100)+'%;top:'+(50+py*100)+'%;transform:translate(-50%,-50%);z-index:'+(5+Math.round((py+.5)*40));t.style.pointerEvents='none'})})}
 function draw(){if(!$('ldt'))return;suPost();xcss();var all=document.querySelectorAll('#ld .lb .tk,#ld .lb .gh');for(var i=0;i<all.length;i++)all[i].remove();
   G.pl.forEach(function(c){for(var i=0;i<4;i++){var s=G.t[c][i],h=s<0?$('ldb-'+c+i):s===56?$('ldfin'):$('ld'+(s<=50?P[ab(c,s)]:H[c][s-51]));
-   var d=document.createElement('div');d.className='tk '+c+(G.rolled&&!MV&&!G.win&&c===cur()&&mine()&&tapOk(c,i)?' on':'');if(CAPH[c+'_'+i])d.style.visibility='hidden';if(LM&&LM.c===c&&LM.i===i&&Date.now()-LM.t<2600)d.classList.add('lm');d.innerHTML='<i></i>';d.onclick=function(c,i){return function(){LudoGame.mv(c,i)}}(c,i);h.appendChild(d)}});
+   var d=document.createElement('div');d.className='tk '+c+(G.rolled&&!MV&&!G.win&&c===cur()&&mine()&&tapOk(c,i)?' on':'');if(CAPH[c+'_'+i])d.style.visibility='hidden';if(LM&&LM.c===c&&LM.i===i&&Date.now()-LM.t<2600)d.classList.add('lm');d.innerHTML='<i></i>';d.onclick=function(c,i){return function(){LudoGame.mv(c,i)}}(c,i);h.appendChild(d)}});try{finPlace()}catch(e){window.gyLog&&gyLog('c:finPlace',e)}
   if(0&&G.rolled&&!MV&&!G.win&&mine()){var gc=cur(),gseen={};for(var gi=0;gi<4;gi++){var gv=ghV(gc,gi);if(!gv)continue;var gs=G.t[gc][gi],gn=gs<0?0:gs+gv;if(gseen[gn])continue;gseen[gn]=1;var gh=gn===56?$('ldfin'):$('ld'+(gn<=50?P[ab(gc,gn)]:H[gc][gn-51]));if(!gh)continue;if(getComputedStyle(gh).position==='static')gh.style.position='relative';var gd=document.createElement('div');gd.className='gh '+gc;gd.onclick=function(c,i){return function(){LudoGame.mv(c,i)}}(gc,gi);gh.appendChild(gd)}}
   var cs=document.querySelectorAll('#ld .lc');for(var j=0;j<cs.length;j++)cs[j].classList.toggle('m',cs[j].querySelectorAll('.tk').length>1);
   COL.forEach(function(c){var e=$('ls-'+c);if(!e)return;var inP=G.pl.indexOf(c)>=0,nm=G.names[c]||(inP?NM[c][lang==='h'?1:0]:(G.mode==='online'?tt('खाली','Empty'):'—'));e.classList.toggle('off',!inP);e.classList.toggle('act',inP&&!G.win&&c===cur());e.classList.toggle('win',G.win===c);e.querySelector('span').textContent=nm;e.querySelector('b').textContent=inP?nm.charAt(0).toUpperCase():'+';var fb2=e.querySelector('.fxb');if(fb2)fb2.style.display=(inP&&c!==fxSender())?'':'none'});
@@ -1912,12 +1919,25 @@ function rdie(){var c=cur();G.miss=G.miss||{};if(stuckC(c)&&(G.miss[c]||0)>=2)re
  if((st.dead||0)>=2){var us=pool.filter(function(x){return G.t[c].some(function(s){return s>=0&&s+x<=56})});if(us.length)pool=us}
  for(v=1;v<=5;v++){if(pool.indexOf(v)<0){w[v]=0;continue}w[v]=1/(1+1.2*(cnt[v]||0));if(l===v){w[v]*=.35;if(l2===v)w[v]=0}}
  for(v=1;v<=5;v++)t+=w[v];if(t<=0)return 1+Math.floor(Math.random()*5);var r=Math.random()*t;for(v=1;v<=5;v++){r-=w[v];if(r<=0)return v}return 5}
+/* goti andar jaye to confetti ke sath 2 bomb (firework) upar jaake colourful blast hote hain */
+function boomSnd(){if(!SND)return;var a=ac();if(!a)return;var t=a.currentTime,n=a.sampleRate*.5|0,b=a.createBuffer(1,n,a.sampleRate),d=b.getChannelData(0);for(var k=0;k<n;k++)d[k]=(Math.random()*2-1)*Math.pow(1-k/n,2.2);var s=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();s.buffer=b;f.type='lowpass';f.frequency.setValueAtTime(1200,t);f.frequency.exponentialRampToValueAtTime(120,t+.45);g.gain.value=.8;s.connect(f);f.connect(g);g.connect(a.destination);s.start(t);var o=a.createOscillator(),g2=a.createGain();o.type='sine';o.frequency.setValueAtTime(150,t);o.frequency.exponentialRampToValueAtTime(45,t+.3);g2.gain.setValueAtTime(.4,t);g2.gain.exponentialRampToValueAtTime(.0001,t+.35);o.connect(g2);g2.connect(a.destination);o.start(t);o.stop(t+.4)}
+function ldBoom(x,y){var D=document,bx=D.createElement('div');bx.className='ldbx';bx.style.left=x+'px';bx.style.top=y+'px';var P=[['#ff4d6d','#ffd23f','#ffffff'],['#4cc9f0','#b388ff','#ffffff'],['#3bceac','#ffd23f','#ff9f1c'],['#ff7ac8','#ffe27a','#7bd493']][Math.floor(Math.random()*4)],h='<i class="fl"></i>',k,a,d,c;
+for(k=0;k<44;k++){a=k/44*Math.PI*2;d=70+Math.random()*55;c=P[k%3];h+='<i class="sp" style="background:'+c+';box-shadow:0 0 7px '+c+';--dx:'+(Math.cos(a)*d)+'px;--dy:'+(Math.sin(a)*d)+'px"></i>'}
+for(k=0;k<34;k++){a=Math.random()*Math.PI*2;d=25+Math.random()*95;c=P[k%3];h+='<i class="cp" style="background:'+c+';--dx:'+(Math.cos(a)*d)+'px;--dy:'+(Math.sin(a)*d)+'px;--fy:'+(110+Math.random()*130)+'px;--rt:'+((Math.random()-.5)*1100)+'deg"></i>'}
+bx.innerHTML=h;D.body.appendChild(bx);setTimeout(function(){bx.remove()},2100);try{boomSnd()}catch(e){window.gyLog&&gyLog('c:boomSnd',e)}}
+function ldBomb(x,y){var D=document;if(!D.getElementById('ldbm-style')){var st=D.createElement('style');st.id='ldbm-style';st.textContent='.ldsh{position:fixed;z-index:10001;pointer-events:none;width:9px;height:9px;margin:-4px;border-radius:50%;background:#fff6c2;box-shadow:0 0 10px 4px #ffb347,0 0 18px 8px rgba(255,120,40,.6)}.ldtr{position:fixed;z-index:10000;pointer-events:none;width:5px;height:5px;margin:-2px;border-radius:50%;background:#ffb347;animation:ldtr .45s ease-out forwards}@keyframes ldtr{to{transform:scale(.2);opacity:0}}.ldbx{position:fixed;width:0;height:0;z-index:10002;pointer-events:none}.ldbx .fl{position:absolute;left:0;top:0;width:34px;height:34px;margin:-17px;border-radius:50%;background:radial-gradient(circle,#fff,rgba(255,220,120,.8) 40%,transparent 70%);animation:ldfl .45s ease-out forwards}.ldbx .sp{position:absolute;left:0;top:0;width:6px;height:6px;margin:-3px;border-radius:50%;animation:ldbs 1s cubic-bezier(.1,.7,.3,1) forwards}.ldbx .cp{position:absolute;left:0;top:0;width:6px;height:10px;margin:-5px -3px;border-radius:2px;animation:ldbp 1.9s ease-out forwards}@keyframes ldfl{0%{transform:scale(.3);opacity:1}100%{transform:scale(5);opacity:0}}@keyframes ldbs{0%{transform:translate(0,0) scale(1);opacity:1}70%{opacity:1}100%{transform:translate(var(--dx),calc(var(--dy) + 30px)) scale(.2);opacity:0}}@keyframes ldbp{0%{transform:translate(0,0) rotate(0);opacity:1}35%{transform:translate(var(--dx),var(--dy)) rotate(calc(var(--rt)*.4))}100%{transform:translate(var(--dx),calc(var(--dy) + var(--fy))) rotate(var(--rt));opacity:0}}';D.head.appendChild(st)}
+var yt=Math.max(70,y-Math.min(250,y*.85));
+[-1,1].forEach(function(sd,bi){setTimeout(function(){var el=D.createElement('div');el.className='ldsh';el.style.left=x+'px';el.style.top=y+'px';D.body.appendChild(el);var tx=x+sd*(50+Math.random()*40),ty=yt+(Math.random()-.5)*34;
+if(!el.animate){el.remove();ldBoom(tx,ty);return}
+var iv=setInterval(function(){var r=el.getBoundingClientRect(),t=D.createElement('i');t.className='ldtr';t.style.left=(r.left+r.width/2)+'px';t.style.top=(r.top+r.height/2)+'px';D.body.appendChild(t);setTimeout(function(){t.remove()},480)},32);
+var an=el.animate([{transform:'translate(0,0)',offset:0},{transform:'translate('+((tx-x)*.35)+'px,'+((ty-y)*.7)+'px)',offset:.55},{transform:'translate('+(tx-x)+'px,'+(ty-y)+'px)',offset:1}],{duration:800,easing:'cubic-bezier(.2,.6,.4,1)',fill:'forwards'});
+an.onfinish=function(){clearInterval(iv);el.remove();ldBoom(tx,ty)}},150+bi*300)})}
 function ldConf(c){var D=document,h=$('ldfin');if(!h)return;var r=h.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;
  if(!D.getElementById('ldcf-style')){var st=D.createElement('style');st.id='ldcf-style';st.textContent='.ldcf{position:fixed;width:0;height:0;z-index:9999;pointer-events:none}.ldcf i{position:absolute;left:0;top:0;width:7px;height:11px;border-radius:2px;opacity:0;animation:ldcfa 1.5s cubic-bezier(.2,.7,.4,1) forwards}@keyframes ldcfa{0%{transform:translate(0,0) rotate(0);opacity:1}65%{opacity:1}100%{transform:translate(var(--dx),var(--dy)) rotate(var(--rt));opacity:0}}';D.head.appendChild(st)}
  var bx=D.createElement('div');bx.className='ldcf';bx.style.left=x+'px';bx.style.top=y+'px';var cl=['#ffd23f','#ff4d6d','#3bceac','#4cc9f0','#b388ff','#ff9f1c','#fff'],HX={red:'#6fa0ff',green:'#ff6b73',yellow:'#5fe07f',blue:'#ffd54a'},k,a,d,e;if(G&&G.mode==='online'&&G.fr&&(G.cap||2)===2){HX.red='#5fe07f';HX.yellow='#6fa0ff'}
  for(k=0;k<34;k++){a=Math.random()*Math.PI*2;d=40+Math.random()*80;e=D.createElement('i');e.style.background=k%3===0?HX[c]:cl[k%cl.length];e.style.setProperty('--dx',(Math.cos(a)*d)+'px');e.style.setProperty('--dy',(Math.sin(a)*d-30-Math.random()*40)+'px');e.style.setProperty('--rt',((Math.random()-.5)*900)+'deg');e.style.animationDelay=(Math.random()*.12)+'s';bx.appendChild(e)}
  D.body.appendChild(bx);setTimeout(function(){bx.remove()},1900);
- if(SND){[784,988,1175,1568].forEach(function(f,i){tone(i*.09,f,.16,.1)})}}
+ if(SND){[784,988,1175,1568].forEach(function(f,i){tone(i*.09,f,.16,.1)})}try{ldBomb(x,y)}catch(e){window.gyLog&&gyLog('c:ldBomb',e)}}
 var LDSPD=1.26;/* Ludo goti speed: 1.20 = pichli chaal, 1.26 = usse 5% dheemi */
 /* ===== goti kati to: piu awaaz + luDhakti hui ghar me band + 4 chappal ===== */
 var CAPH={};
@@ -6865,6 +6885,50 @@ html body #ld#ld .lb .lcen .tk{width:30%;margin:0}
 html body #ld#ld .tk.on{animation:ldh .7s ease-in-out infinite;filter:drop-shadow(0 0 2px #fff) drop-shadow(0 0 5px #ffd54a) drop-shadow(0 0 3px #ffd54a)}
 html body #ld#ld .tk.lm{filter:drop-shadow(0 0 3px #fff) drop-shadow(0 0 8px #ffd54a)}
 </style>
+<style id="ld-fix">
+/* Ludo khelte waqt page fixed: scroll/hilna band, board screen me fit, chat sabse niche */
+html:has(#ld .lroom),body:has(#ld .lroom){overflow:hidden!important;overscroll-behavior:none;height:100%}
+body:has(#ld .lroom) main{position:fixed;left:0;right:0;top:var(--ldtop,0px);height:var(--ldvh,100%);max-width:560px;margin:0 auto;padding:0 8px calc(6px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;overflow:hidden}
+body:has(#ld .lroom) main>header{position:relative;flex:none;margin:0 -8px 6px;padding:10px 16px}
+body:has(#ld .lroom) #app{flex:1;min-height:0;display:flex;flex-direction:column}
+body:has(#ld .lroom) #gmbar{flex:none;margin-bottom:4px!important}
+body:has(#ld .lroom) #ld{flex:1;min-height:0;display:flex;flex-direction:column}
+#ld .lroom{flex:1;min-height:0;display:flex;flex-direction:column;padding-bottom:8px}
+#ld .lroom>*{flex:none}
+#ld .lroom>.lturn{margin:4px 0 0;min-height:20px}
+#ld .lroom>.lrow{margin:6px 0 2px}
+#ld .lroom>.lbw{flex:1 1 0;min-height:0;margin:2px 0;display:flex;align-items:center;justify-content:center;container-type:size}
+#ld .lroom .ltray{width:min(100cqw,100cqh);flex:none}
+#ld .lroom>.lchat{margin-top:auto;padding:8px 10px}
+#ld .lroom>.lchat .muted:empty{display:none}
+#ld .lcen{overflow:hidden}
+#ld .lroom{position:relative}
+#ld .lroom>.ldk{position:absolute;left:10px;right:10px;top:8px;margin:0;padding:0;background:none;border:0;box-shadow:none;display:flex;justify-content:space-between;align-items:center;zoom:1;z-index:6;pointer-events:none}
+#ld .lroom>.ldk .g{pointer-events:auto}
+#ld .lroom>.lturn:empty{display:none}
+#ld .lroom>.ltop{min-height:34px}
+#ld .lroom>.lq{min-height:46px;flex-wrap:nowrap;margin:2px 0 0;align-items:center}
+#ld .lroom>.lq .qt{flex:0 1 auto;max-width:60%;font-size:11px;text-align:left}
+@media (max-height:700px){
+body:has(#ld .lroom) main>header{padding:6px 16px;margin-bottom:3px}
+body:has(#ld .lroom) main>header h1{font-size:17px}
+body:has(#ld .lroom) #gmbar{margin-bottom:2px!important}
+body:has(#ld .lroom) #gmbar button{width:34px!important;height:34px!important;font-size:18px!important}
+#ld .lroom{padding-top:6px;padding-bottom:6px}
+#ld .lroom .ltop{min-height:30px}
+#ld .lroom .lcode,#ld .lroom .lcoin{padding:2px 12px;font-size:13px}
+#ld .lroom>.lturn{margin:2px 0 0;min-height:16px;font-size:14px}
+#ld .lroom>.lq{min-height:40px}
+#ld .lroom>.lrow{margin:3px 0 0}
+#ld .lroom .av{width:42px;height:42px;font-size:19px}
+#ld .lroom .rb{height:24px}
+#ld .lroom>.ldk{top:5px}
+#ld .lroom>.ldk .ib{width:30px;height:30px;font-size:14px}
+#ld .lroom>.lchat{padding:5px 8px}
+#ld .lroom>.lchat input{padding:7px 10px}
+#ld .lroom>.lchat .btn{padding:7px 14px}
+}
+</style>
 <script>
 /* ===== Fade Notes (Quiz aur Practice Paper ke beech) ===== */
 (function(){
@@ -6899,6 +6963,10 @@ window.addEventListener('message',function(e){var f=document.getElementById('fad
 e.source.postMessage({en:lang!=='h',gyqa:QUESTIONS.filter(function(q){return !q.dup&&(q.c==='math'||q.c==='reason'||q.c==='hindi'||q.c==='english')}).map(function(q){return {c:q.c,s:q.s,q:q.q,o:q.o,a:q.a,e:q.e}})},'*')});
 window.render();
 })();
+</script>
+<script>
+/* Ludo: keyboard khulne par bhi page fixed rahe, chat keyboard ke upar dikhe */
+(function(){var vv=window.visualViewport;if(!vv)return;var de=document.documentElement;function f(){de.style.setProperty('--ldvh',Math.round(vv.height)+'px');de.style.setProperty('--ldtop',Math.round(vv.offsetTop)+'px');if(document.querySelector('#ld .lroom')&&window.scrollY)window.scrollTo(0,0)}vv.addEventListener('resize',f);vv.addEventListener('scroll',f);f()})();
 </script>
 </body>
 </html>
