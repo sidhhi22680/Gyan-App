@@ -203,7 +203,13 @@ body:has(#pcfull){overflow:hidden}
 <main><header><span style="width:62px"></span><h1 id="ttl"></h1><button class="lang" id="lg" style="display:none"></button><span style="position:relative;width:62px;display:flex;justify-content:flex-end"><button class="lang" id="hpb" onclick="dotMenu(event)" aria-label="Menu" style="padding:2px 14px;font-size:24px;font-weight:800;line-height:1.1">&#8942;</button></span></header><div id="app"></div></main>
 <nav id="nav"></nav>
 <script>/* TURN (voice call ke liye): window.GY_TURN={urls:'turn:HOST:3478',username:'USER',credential:'PASS'} */
-window.GY_TURN=window.GY_TURN||null;
+
+/* ===== VOICE CHAT: apni TURN service ki details yahan bharein ===== */
+var TURN_URL='turn:global.relay.metered.ca:80,turn:global.relay.metered.ca:80?transport=tcp,turn:global.relay.metered.ca:443,turns:global.relay.metered.ca:443?transport=tcp';      /* jaise 'turn:HOST:3478' (ek se zyada ho to comma lagakar) */
+var TURN_USER='06f7a13dc1b49dca09fa8348';
+var TURN_PASS='n6ljtJjSlmjP839n';
+window.GY_TURN=window.GY_TURN||(TURN_URL&&TURN_USER&&TURN_PASS?{urls:TURN_URL.split(',').map(function(u){return u.trim()}).filter(Boolean),username:TURN_USER,credential:TURN_PASS}:null);
+
 (function(){function lg(k,m){try{var K=k+'|'+m,N=Date.now(),T0=window.__lgT=window.__lgT||{};if(T0[K]&&N-T0[K]<5000)return;T0[K]=N;var a=JSON.parse(localStorage.getItem('gy_errlog')||'[]')||[];a.push({t:Date.now(),k:k,m:String(m).slice(0,200)});localStorage.setItem('gy_errlog',JSON.stringify(a.slice(-30)))}catch(e){}}
 window.gyLog=lg;window.addEventListener('error',function(e){lg('err',(e.message||'')+' @'+(e.lineno||''))});
 window.addEventListener('unhandledrejection',function(e){lg('rej',e.reason&&e.reason.message||e.reason)})})();</script>
