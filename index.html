@@ -200,7 +200,7 @@ body:has(#pcfull){overflow:hidden}
 <style>/* list arrow fix */.row .chev{color:#fff!important;-webkit-text-fill-color:#fff!important}</style>
 </head>
 <body class="notranslate" translate="no">
-<main><header><span style="width:62px"></span><h1 id="ttl"></h1><button class="lang" id="lg" style="display:none"></button><span style="position:relative;width:62px;display:flex;justify-content:flex-end"><button class="lang" id="hpb" onclick="dotMenu(event)" aria-label="Menu" style="padding:2px 14px;font-size:24px;font-weight:800;line-height:1.1">&#8942;</button></span></header><div id="app"></div></main>
+<main><header><span style="width:74px"><button class="lang" id="lg" onclick="gyLang()" style="padding:4px 10px"></button></span><h1 id="ttl"></h1><span style="position:relative;width:74px;display:flex;justify-content:flex-end"><button class="lang" id="hpb" onclick="dotMenu(event)" aria-label="Menu" style="padding:2px 14px;font-size:24px;font-weight:800;line-height:1.1">&#8942;</button></span></header><div id="app"></div></main>
 <nav id="nav"></nav>
 <script>/* TURN (voice call ke liye): window.GY_TURN={urls:'turn:HOST:3478',username:'USER',credential:'PASS'} */
 
@@ -214,16 +214,56 @@ window.GY_TURN=window.GY_TURN||(TURN_URL&&TURN_USER&&TURN_PASS?{urls:TURN_URL.sp
 window.gyLog=lg;window.addEventListener('error',function(e){lg('err',(e.message||'')+' @'+(e.lineno||''))});
 window.addEventListener('unhandledrejection',function(e){lg('rej',e.reason&&e.reason.message||e.reason)})})();</script>
 <script>
+function gyMode(){try{return localStorage.getItem('gy_theme')||window.GYTH||'auto'}catch(e){return window.GYTH||'auto'}}
+function gyTheme(){var m=gyMode(),r=document.documentElement;if(m==='auto')r.removeAttribute('data-theme');else r.setAttribute('data-theme',m);
+ Array.prototype.forEach.call(document.styleSheets,function(sh){try{Array.prototype.forEach.call(sh.cssRules,function(x){if(!x.media)return;if(x.gyq===undefined)x.gyq=x.media.mediaText;if(/prefers-color-scheme:\s*dark/.test(x.gyq))x.media.mediaText=m==='dark'?'all':m==='light'?'not all':x.gyq})}catch(e){}})}
+function gyThemeNext(){var m=gyMode();window.GYTH=m==='auto'?'light':m==='light'?'dark':'auto';try{localStorage.setItem('gy_theme',window.GYTH)}catch(e){}gyTheme()}
+function gyThemeLabel(){var m=gyMode();return '🌓 '+T('थीम: ','Theme: ')+(m==='dark'?T('डार्क','Dark'):m==='light'?T('लाइट','Light'):T('ऑटो','Auto'))}
+function gyBug(){var d=document.createElement('div');d.style.cssText='position:fixed;left:0;right:0;top:0;bottom:0;z-index:90;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:20px';
+ d.innerHTML='<div class="card" style="max-width:380px;width:100%;margin:0"><b>'+T('बग रिपोर्ट','Bug report')+'</b><p class="muted">'+T('क्या दिक्कत हुई लिखें और स्क्रीनशॉट चुनें।','Describe the problem and choose a screenshot.')+'</p><input id="bgm"><p><input id="bgf" type="file" accept="image/*"></p><button class="btn" id="bgs">'+T('भेजें','Send')+'</button><button class="btn ghost" id="bgx">'+T('बंद करें','Close')+'</button></div>';
+ document.body.appendChild(d);d.querySelector('#bgx').onclick=function(){d.remove()};
+ d.querySelector('#bgs').onclick=function(){var to=typeof HELP_EMAIL==='string'?HELP_EMAIL:'',t='Gyan App bug ('+to+')\n'+d.querySelector('#bgm').value,f=d.querySelector('#bgf').files[0];
+  function mail(){location.href='mailto:'+to+'?subject='+encodeURIComponent('Gyan App bug')+'&body='+encodeURIComponent(t+'\n\n'+T('कृपया स्क्रीनशॉट इस ईमेल में जोड़ें।','Please attach the screenshot to this email.'))}
+  if(f&&navigator.canShare&&navigator.canShare({files:[f]}))navigator.share({files:[f],text:t}).catch(function(e){if(e.name!=='AbortError')mail()});else mail()}}
+function gyPick(m){window.GYTH=m;try{localStorage.setItem('gy_theme',m)}catch(e){}gyTheme()}
+gyTheme();
+</script>
+<script>
+/* Android Chrome: notification service worker se dikhana padta hai */
+function gyNotify(t,o){var x={};function plain(){try{var n=new window.Notification(t,o);n.onclick=function(e){window.focus();if(x.onclick)x.onclick(e)}}catch(e){}}
+ var sw=navigator.serviceWorker;if(sw&&sw.getRegistration)sw.getRegistration().then(function(r){if(r&&r.active)r.showNotification(t,o).catch(plain);else plain()}).catch(plain);else plain();return x}
+function gyG(k){try{return localStorage.getItem(k)}catch(e){return null}}
+function gyS(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+function gyAsk(){try{if(window.Notification&&Notification.permission==='default')Notification.requestPermission()}catch(e){}}
+function gyRemCheck(){var t=gyG('gy_rem_t')||'19:00';if(gyG('gy_rem')!=='1')return;var d=new Date(),day=d.toDateString(),hm=('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2);
+ if(hm<t||gyG('gy_rem_done')===day)return;var st={};try{st=JSON.parse(gyG('gy_streak'))||{}}catch(e){}
+ var today=d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);if(st.last===today)return;
+ gyS('gy_rem_done',day);var m=T('आज की पढ़ाई बाकी है। एक क्विज़ हल करें।','You have not studied today. Try one quiz.');
+ try{note('📚 '+m)}catch(e){}if(window.Notification&&Notification.permission==='granted')gyNotify('Gyan App',{body:m,tag:'gy_study'})}
+function gyRem(){var d=document.createElement('div');d.style.cssText='position:fixed;left:0;right:0;top:0;bottom:0;z-index:90;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:20px';
+ d.innerHTML='<div class="card" style="max-width:380px;width:100%;margin:0"><b>'+T('नोटिफ़िकेशन','Notifications')+'</b><p><label><input type="checkbox" id="nr" style="width:auto"> '+T('रोज़ पढ़ाई का रिमाइंडर','Daily study reminder')+'</label></p><input type="time" id="nt"><p><label><input type="checkbox" id="nf" style="width:auto"> '+T('फ्रेंड रिक्वेस्ट अलर्ट','Friend request alerts')+'</label></p><p class="muted">'+T('ऐप बंद होने पर भी याद दिलाने के लिए कैलेंडर में जोड़ें।','To be reminded when the app is closed, add it to your calendar.')+'</p><button class="btn ghost" id="nc">'+T('कैलेंडर में जोड़ें','Add to calendar')+'</button><button class="btn" id="ns">'+T('सेव करें','Save')+'</button></div>';
+ document.body.appendChild(d);var q=function(i){return d.querySelector('#'+i)};
+ q('nr').checked=gyG('gy_rem')==='1';q('nt').value=gyG('gy_rem_t')||'19:00';q('nf').checked=gyG('gy_fnotif')!=='0';
+ q('nc').onclick=function(){var v=(q('nt').value||'19:00').replace(':',''),n=new Date(),day=n.getFullYear()+('0'+(n.getMonth()+1)).slice(-2)+('0'+n.getDate()).slice(-2);
+  window.open('https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent('Gyan App: '+T('पढ़ाई का समय','Study time'))+'&dates='+day+'T'+v+'00/'+day+'T'+v+'00&recur='+encodeURIComponent('RRULE:FREQ=DAILY'),'_blank')};
+ q('ns').onclick=function(){gyS('gy_rem',q('nr').checked?'1':'0');gyS('gy_rem_t',q('nt').value||'19:00');gyS('gy_rem_done','');
+  if(q('nf').checked!==(gyG('gy_fnotif')!=='0'))try{frTog()}catch(e){gyS('gy_fnotif',q('nf').checked?'1':'0')}
+  if(q('nr').checked||q('nf').checked)gyAsk();d.remove();gyRemCheck()}}
+/* login user se ek baar notification ki permission maangna (chat aur friend request) */
+document.addEventListener('click',function ask(){try{if(typeof frMe!=='function'||!frMe())return;document.removeEventListener('click',ask,true);gyAsk()}catch(e){}},true);
+setInterval(gyRemCheck,60000);setTimeout(gyRemCheck,5000);
+</script>
+<script>
 try{if("serviceWorker" in navigator&&/^https?:/.test(location.protocol))navigator.serviceWorker.register("sw.js")}catch(e){window.gyLog&&gyLog('c:ifserviceWorkerinn',e)}
 // ===== नया हिस्सा जोड़ने के लिए: MODULES में एक entry जोड़ें / Add a new section: add one entry to MODULES =====
-var lang='e';try{localStorage.removeItem('gy_lang')}catch(e){window.gyLog&&gyLog('c:localStorage.remov',e)}var tab='quiz';
+var ULG='e';try{if(localStorage.getItem('gy_lang')==='h')ULG='h'}catch(e){}var lang=ULG;function saveLang(){ULG=lang;try{localStorage.setItem('gy_lang',lang)}catch(e){}}function gyLang(){lang=lang==='h'?'e':'h';saveLang();render()}var tab='quiz';
 var T=function(h,e){return lang==='h'?h:e};
 var pick=function(s){var p=String(s).split('|');return lang==='h'?p[0]:(p[1]||p[0])};
 var LNAME='';
 var QLG={k:null,l:null},QLGC=null;
 function ql(k){return lang==='h'?'h':'e'}
 function pkq(k,s){var p=String(s).split('|');return ql(k)==='h'?p[0]:(p[1]||p[0])}
-function qlTog(){lang=lang==='h'?'e':'h';render()}
+function qlTog(){gyLang()}
 function qlBtn(){return '<div style="text-align:right;margin:4px 0"><button class="lang" style="border-color:var(--acc)" onclick="qlTog()">🌐 '+(lang==='h'?'English':'हिन्दी')+'</button></div>'}
 function lgBtn(q,k){if(S&&S.cat&&S.qs&&S.qs.length&&!onlyHindi(S.cat))return qlBtn();return '';if(String(q.q).indexOf('|')<0)return '';QLGC=k;var l=ql(k);return '<div style="text-align:right;margin:4px 0"><button class="lang" style="border-color:var(--acc);color:var(--acc);font-weight:700;padding:5px 16px" onclick="qlgToggle()">🌐 '+(l==='h'?'English':'हिंदी')+'</button></div>'}
 function qlgToggle(){return;var k=QLGC;QLG={k:k,l:ql(k)==='h'?'e':'h'};var y=window.scrollY;render();window.scrollTo(0,y)}
@@ -1032,11 +1072,11 @@ var TM=null,left=40;
 function startQuiz(c){var pool=poolFor(c).map(function(q){var ix=shufE(q.o),r={};for(var k in q)r[k]=q[k];r.o=ix.map(function(i){return q.o[i]});r.a=ix.indexOf(q.a);return r});if(!pool.length)return;try{history.pushState({},'')}catch(e){window.gyLog&&gyLog('c:history.pushState',e)}S={cat:c,i:0,score:0,right:0,wrong:0,skip:0,done:false,locked:false,sel:-1,timeout:false,qs:pool,mock:(MOCK[c]?examName(c):''),rqn:(c.indexOf('rq:')===0?RN[c.split(':')[1]]:''),rqi:(c.indexOf('rq:')===0?c.split(':')[2]:'')};render()}
 var LQ=null,_sq=startQuiz;
 function onlyHindi(c){try{var p=SEL(c);return p.length>0&&p.every(function(q){return q.c==='hindi'})}catch(e){return false}}
-startQuiz=function(c){var rp=S&&S.done&&S.cat===c;if(!rp&&!onlyHindi(c)){try{history.pushState({},'')}catch(e){window.gyLog&&gyLog('c:history.pushState',e)}LQ=function(){_sq(c);window.scrollTo(0,0)};render();window.scrollTo(0,0);return}if(!rp)lang='e';_sq(c);window.scrollTo(0,0)};
+startQuiz=function(c){var rp=S&&S.done&&S.cat===c;if(!rp&&!onlyHindi(c)){try{history.pushState({},'')}catch(e){window.gyLog&&gyLog('c:history.pushState',e)}LQ=function(){_sq(c);window.scrollTo(0,0)};render();window.scrollTo(0,0);return}if(!rp)lang=ULG;_sq(c);window.scrollTo(0,0)};
 var _sp=startPaper;startPaper=function(id){try{history.pushState({},'')}catch(e){window.gyLog&&gyLog('c:history.pushState',e)}LQ=function(){_sp(id);window.scrollTo(0,0)};render();window.scrollTo(0,0)};
-function setLang(l){lang=l;var f=LQ;LQ=null;if(f)f();else render()}
+function setLang(l){lang=l;saveLang();var f=LQ;LQ=null;if(f)f();else render()}
 function langPick(){return '<div class="card" style="text-align:center"><h2>Choose quiz language<br>क्विज़ की भाषा चुनें</h2><p class="muted">Choose before the quiz / paper starts.<br>क्विज़ / पेपर शुरू होने से पहले भाषा चुनें।</p><button class="btn'+(lang==='e'?'':' ghost')+'" onclick="setLang(\'e\')">English</button><button class="btn'+(lang==='h'?'':' ghost')+'" onclick="setLang(\'h\')">हिन्दी</button><button class="btn ghost" onclick="LQ=null;render()">Cancel / रद्द करें</button></div>'}
-function menu(){S={qs:[],cat:null};lang='e';render()}
+function menu(){S={qs:[],cat:null};lang=ULG;render()}
 function tick(){left--;var e=document.getElementById('tm');if(left<=0){clearInterval(TM);TM=null;if(!S.locked){S.locked=true;S.sel=-1;S.skip++;S.timeout=true;render();return}}if(e){e.textContent=left;document.getElementById('tb').style.width=(left/40*100)+'%'}}
 function catBtn(c,ic,t){var n=cnt(c);return '<button class="row" '+(n?'onclick="startQuiz(\''+c+'\')"':'disabled style="opacity:.5"')+'><span class="ic">'+ic+'</span><span class="tt"><b>'+t+'</b><small>'+(n?(MOCK[c]?Math.min(MOCK[c].n,n):n)+' '+T('सवाल','Qs'):T('जल्द','Soon'))+'</small></span><span class="chev">&#8250;</span></button>'}
 
@@ -1084,7 +1124,7 @@ function pSubNo(){P.subAsk=false;render()}
 function pSubmit(){if(!P||P.done)return;clearInterval(PT);PT=null;P.done=true;P.used=P.cfg.secs-Math.max(P.left,0);P.res=P.cfg.parts.map(function(p,si){var a=0,c=0,w=0;P.qs.forEach(function(q,i){if(q.sec!==si)return;if(P.ans[i]>=0){a++;if(P.ans[i]===q.a)c++;else w++}});return {n:P.qs.filter(function(q){return q.sec===si}).length,a:a,c:c,w:w,m:c*P.cfg.pos-w*P.cfg.neg}});render();window.scrollTo(0,0)}
 function pExitAsk(){try{history.pushState({},'')}catch(e){window.gyLog&&gyLog('c:history.pushState',e)}P.exitAsk=true;render()}
 function pExitNo(){P.exitAsk=false;render()}
-function pClose(){clearInterval(PT);PT=null;P=null;S={qs:[],cat:null};lang='e';render()}
+function pClose(){clearInterval(PT);PT=null;P=null;S={qs:[],cat:null};lang=ULG;render()}
 function pRestart(){var id=P.id;clearInterval(PT);PT=null;P=null;startPaper(id)}
 function pReview(f){P.review=f;render();window.scrollTo(0,0)}
 function paperBtns(ids){return ids.map(function(id){var c=PAPERS[id],n=c.parts.reduce(function(s,p){return s+p[2]},0);return '<button class="opt" style="margin:8px 0" onclick="startPaper(\''+id+'\')"><b>'+c.name+'</b><div class="muted">'+n+' '+T('सवाल','Qs')+' · '+Math.round(c.secs/60)+' '+T('मिनट','min')+' · '+n*c.pos+' '+T('अंक','marks')+' · '+T('सही','right')+' +'+c.pos+(c.neg?', '+T('गलत','wrong')+' −'+c.neg:' · '+T('नेगेटिव मार्किंग नहीं','No negative marking'))+'</div></button>'}).join('')}
@@ -1531,7 +1571,7 @@ function frOk(k){return /^[A-Za-z0-9]{10,40}$/.test(k)}
 function frClean(o){var a=[];if(o&&typeof o==='object'&&!o.error)Object.keys(o).forEach(function(k){var v=o[k];if(!frOk(k)||!v||typeof v!=='object')return;a.push({u:k,n:String(nameSafe(v.n||'Player')).slice(0,14),id:String(v.id||'').slice(0,8),a:AVS.indexOf(v.a)>-1?v.a:'🙂',ts:+v.ts||0})});return a}
 function frBadge(){try{moreBdg()}catch(e){window.gyLog&&gyLog('c:moreBdg',e)}var ix=(tab==='more'||SUBT.indexOf(tab)>=0)?MODULES.filter(function(x){return !!x.sub}).map(function(x){return x.id}).indexOf('chat'):MODULES.filter(function(x){return !x.sub}).map(function(x){return x.id}).indexOf('more'),bt=document.querySelectorAll('#nav button')[ix];if(!bt)return;var o=bt.querySelector('.bdg');if(o)o.remove();var bn=((FR.on&&FR.req.length&&frMe())?FR.req.length:0)+(typeof dnCount==='function'?dnCount():0);if(bn){var i=document.createElement('i');i.className='bdg';i.textContent=bn;bt.appendChild(i)}}
 function frShow(){var d=document.getElementById('frb');if(d){var e=document.getElementById('fri'),v=e?e.value:'';d.innerHTML=frHTML();if(v){e=document.getElementById('fri');if(e)e.value=v}}frBadge()}
-function frNotify(n){var m=T('🔔 नई फ्रेंड रिक्वेस्ट: ','🔔 New friend request: ')+n;note(m);try{if(window.Notification&&Notification.permission==='granted'&&document.hidden)new Notification(T('ज्ञान ऐप','Gyan App'),{body:m})}catch(e){window.gyLog&&gyLog('c:ifwindow.Notificat',e)}}
+function frNotify(n){var m=T('🔔 नई फ्रेंड रिक्वेस्ट: ','🔔 New friend request: ')+n;note(m);try{if(window.Notification&&Notification.permission==='granted'&&document.hidden)gyNotify(T('ज्ञान ऐप','Gyan App'),{body:m})}catch(e){window.gyLog&&gyLog('c:ifwindow.Notificat',e)}}
 function frFetch(quiet){var me=frMe();if(!me||navigator.onLine===false||FR.busy)return Promise.resolve();FR.busy=1;
  return Promise.all([pcFb('GET',undefined,'FR/'+me),pcFb('GET',undefined,'FL/'+me)]).then(function(r){FR.busy=0;
   if((r[0]&&r[0].error)||(r[1]&&r[1].error)){FR.err=1;frShow();return}
@@ -3571,7 +3611,7 @@ function admClean(){var t=gyDay(Date.now()),s='';try{s=localStorage.getItem('gy_
   pcFb('GET',undefined,p[0],admQ()+'&endAt='+cut+'&limitToFirst=100').then(function(r){if(r&&!r.error&&typeof r==='object')Object.keys(r).forEach(function(k){var v=r[k];if(p[0]==='!reports'&&v&&v.by==='Safety'&&v.st==='keep')return;if(p[0]==='!reports'&&v&&v.by==='Safety'&&/^\[pdf\]/.test(v.m||'')&&v.e)pcFb('DELETE',undefined,'SAFE_/'+v.e).catch(function(){});if(p[0]==='!reports'&&v&&v.e&&v.c)pcFb('DELETE',undefined,'PCR'+v.c+'/'+v.e).catch(function(){});pcFb('DELETE',undefined,p[0]+'/'+k).catch(function(){})})}).catch(function(){})});
  pcFb('GET',undefined,'!daily','shallow=true').then(function(r){var c=gyDay(Date.now()-60*864e5);if(r&&!r.error&&typeof r==='object')Object.keys(r).forEach(function(d){if(d<c)pcFb('DELETE',undefined,'!daily/'+d).catch(function(){})})}).catch(function(){})}
 function admAlert(n){var m='🛡️ '+n+' '+T('नई रिपोर्ट/अनुरोध','new reports/requests');note(m);
- try{if(window.Notification&&Notification.permission==='granted'&&document.hidden){var nn=new Notification(T('ज्ञान ऐप · एडमिन','Gyan App · Admin'),{body:m,tag:'gy_adm'});nn.onclick=function(){try{window.focus()}catch(e){}}}}catch(e){window.gyLog&&gyLog('c:admAlert',e)}}
+ try{if(window.Notification&&Notification.permission==='granted'&&document.hidden){var nn=gyNotify(T('ज्ञान ऐप · एडमिन','Gyan App · Admin'),{body:m,tag:'gy_adm'});nn.onclick=function(){try{window.focus()}catch(e){}}}}catch(e){window.gyLog&&gyLog('c:admAlert',e)}}
 function admPoll(){if(!isMod()||navigator.onLine===false||ADM.pb)return;ADM.pb=1;
  Promise.all([pcFb('GET',undefined,'!reports',admQ()+'&limitToLast=20'),pcFb('GET',undefined,'!support',admQ()+'&limitToLast=20')]).then(function(r){ADM.pb=0;var n=0,ts=0;
   r.forEach(function(o){if(o&&!o.error&&typeof o==='object')Object.keys(o).forEach(function(k){var x=o[k];if(x&&x.st!=='done'){n++;if((+x.ts||0)>ts)ts=+x.ts}})});
@@ -3713,6 +3753,9 @@ function dotMenu(ev){if(ev)ev.stopPropagation();if(document.getElementById('dtm'
  b=document.getElementById('hpb'),d=document.createElement('div');d.id='dtm';
  d.style.cssText='position:absolute;right:0;top:calc(100% + 8px);min-width:200px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:12px;box-shadow:0 6px 18px rgba(0,0,0,.3);z-index:80;overflow:hidden';
  d.innerHTML='<button onclick="dotMenuClose();helpOpen()" style="'+bs+'">'+T('मदद और संपर्क','Help & Support')+'</button>'
+   +'<div style="display:flex;gap:8px;padding:10px 12px;border-top:1px solid var(--line)">'+['light','dark'].map(function(m){var on=document.documentElement.getAttribute('data-theme')===m;return '<button onclick="dotMenuClose();gyPick(\''+m+'\')" aria-pressed="'+on+'" style="flex:1;padding:10px;border-radius:10px;font-weight:700;background:none;color:inherit;border:2px solid var('+(on?'--acc':'--line')+')">'+(m==='light'?'☀️ '+T('लाइट','Light'):'🌙 '+T('डार्क','Dark'))+'</button>'}).join('')+'</div>'
+   +'<button onclick="dotMenuClose();gyRem()" style="'+bs+';border-top:1px solid var(--line)">🔔 '+T('नोटिफ़िकेशन','Notifications')+'</button>'
+   +'<button onclick="dotMenuClose();gyBug()" style="'+bs+';border-top:1px solid var(--line)">🐞 '+T('स्क्रीनशॉट के साथ बग भेजें','Report bug with screenshot')+'</button>'
    +(GY_RULES[c.k]?'<button onclick="dotMenuClose();rulesOpen()" style="'+bs+';border-top:1px solid var(--line)">📖 '+T('खेल के नियम (English)','Rules')+'</button>':'')
   +(isMod()?'<button onclick="dotMenuClose();admOpen()" style="'+bs+';border-top:1px solid var(--line)">🛡️ '+T('एडमिन','Admin')+(ADM.nc?' ('+ADM.nc+')':'')+'</button>':'')
   +'<button onclick="dotMenuClose();dirOpen()" style="'+bs+';border-top:1px solid var(--line)">'+dirLabel()+'</button>'
@@ -4190,10 +4233,10 @@ function gateHTML(){
  +(ALLOW_GUEST?'<div style="height:84px"></div><div style="position:fixed;left:0;right:0;bottom:0;z-index:50;padding:10px 14px calc(10px + env(safe-area-inset-bottom,0px));background:var(--card);border-top:1px solid var(--line)"><button class="btn" style="margin:0" onclick="GUEST=true;try{localStorage.setItem(\'gy_guest\',\'1\')}catch(e){}render()">'+T('बिना लॉगिन आगे बढ़ें →','Continue without login →')+'</button></div>':'')
  +'<p class="muted" style="text-align:center;font-size:11px">v4 · guest + typing</p>'}
 function render(){
- document.documentElement.lang=lang==='h'?'hi':'en';
+ document.documentElement.lang=lang==='h'?'hi':'en';  document.getElementById('lg').textContent=lang==='h'?'English':'हिंदी';gyTheme();
  document.getElementById('ttl').textContent=T('ज्ञान ऐप','Gyan App');
  if(window.GYX&&GYX.au&&!GYX.au()&&!(ALLOW_GUEST&&GUEST)&&navigator.onLine!==false){clearInterval(TM);TM=null;document.getElementById('app').innerHTML=gateHTML();document.getElementById('nav').innerHTML='';return}
- document.getElementById('lg').textContent=lang==='h'?'English':'हिंदी';
+ 
  var m=MODULES.filter(function(x){return x.id===tab})[0];
  try{var cf0=document.getElementById('chessf');if(cf0&&tab!=='chess'&&cf0.contentWindow&&cf0.contentWindow.leaveNow)cf0.contentWindow.leaveNow();if(tab!=='goti'&&(tab!=='games'||!(window.ludoIsOpen&&window.ludoIsOpen()===8)))gotiLeave();if(tab!=='games'||!(window.ludoIsOpen&&window.ludoIsOpen()===9))morrisLeave()}catch(e){window.gyLog&&gyLog('c:varcf0document.get',e)} document.getElementById('app').innerHTML=subBar()+m.view();if(tab==='games')ludoAfter();if(tab==='chess')chessAfter();if(tab==='goti')gotiAfter();if(tab==='typing')typAfter();else typNavFix();if(tab==='chat')pcDraw();if(tab==='exam')exAfter();else exStop();
  var live=tab==='quiz'&&S.qs&&S.qs.length&&!S.done&&!S.locked;if(live){if(!TM){left=40;TM=setInterval(tick,1000)}}else{clearInterval(TM);TM=null;left=40}
@@ -6154,7 +6197,7 @@ function dnBanner(f,m,t){var o=document.getElementById('dnb');if(o)o.remove();va
  try{navigator.vibrate&&navigator.vibrate([60,40,60])}catch(e){}dnBeep()}
 function dnNotify(f,m){var t=m.m?String(m.m).slice(0,80):(m.aud?'🎤 '+T('वॉइस संदेश','Voice message'):'📷 '+T('फ़ोटो','Photo'));
  try{dnBanner(f,m,t)}catch(e){note('💬 '+f.n+': '+t)}
- try{if(window.Notification&&Notification.permission==='granted'&&document.hidden){var n=new Notification(f.n,{body:t,tag:'gy_dm_'+f.u});n.onclick=function(){try{window.focus()}catch(e){window.gyLog&&gyLog('c:window.focus',e)}}}}catch(e){window.gyLog&&gyLog('c:ifwindow.Notificat',e)}}
+ try{if(window.Notification&&Notification.permission==='granted'&&document.hidden){var n=gyNotify(f.n,{body:t,tag:'gy_dm_'+f.u});n.onclick=function(){try{window.focus()}catch(e){window.gyLog&&gyLog('c:window.focus',e)}}}}catch(e){window.gyLog&&gyLog('c:ifwindow.Notificat',e)}}
 try{DN.at=JSON.parse(localStorage.getItem('gy_dnat')||'{}')||{}}catch(e){DN.at={}}
 /* aakhri message yaad rakho: chat list isi se upar-neeche hoti hai */
 function dnSeen(c,m){var o=DN.at[c],tx=m?(m.m?String(m.m).slice(0,60):(m.aud?'🎤 '+T('वॉइस संदेश','Voice message'):(m.img?'📷 '+T('फ़ोटो','Photo'):''))):'',ts=m?+m.ts||0:(o?o.ts:0),mine=m&&m.u===PU?1:0;
