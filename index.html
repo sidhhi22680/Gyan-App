@@ -7019,5 +7019,41 @@ window.render();
 /* Ludo: keyboard khulne par bhi page fixed rahe, chat keyboard ke upar dikhe */
 (function(){var vv=window.visualViewport;if(!vv)return;var de=document.documentElement;function f(){de.style.setProperty('--ldvh',Math.round(vv.height)+'px');de.style.setProperty('--ldtop',Math.round(vv.offsetTop)+'px');if(document.querySelector('#ld .lroom')&&window.scrollY)window.scrollTo(0,0)}vv.addEventListener('resize',f);vv.addEventListener('scroll',f);f()})();
 </script>
-<style>#ld .seat .rb{padding-left:2px!important;padding-right:2px!important}#ld .seat .rb span{font-size:10px!important;letter-spacing:0!important}#ld .seat.rt .rb{margin-right:-4px!important}</style></body>
+<style>#ld .seat .rb{padding-left:2px!important;padding-right:2px!important}#ld .seat .rb span{font-size:10px!important;letter-spacing:0!important}#ld .seat.rt .rb{margin-right:-4px!important}</style><script>/* ===== Admin extra: feature ON/OFF, banner, admin log, CSV, auto close ===== */
+(function(){
+var CFG={off:{},banner:null};try{CFG=JSON.parse(localStorage.getItem('gy_cfg'))||CFG}catch(e){}
+var LOCK=['more','profile','help','chatx'];
+function mods(){return MODULES.filter(function(x){return LOCK.indexOf(x.id)<0})}
+function banner(){var a=document.getElementById('app'),d=document.getElementById('gybn');if(d)d.remove();var b=CFG.banner;if(!a||!b||!b.m||!a.firstChild||!document.getElementById('nav').innerHTML)return;
+ d=document.createElement('div');d.id='gybn';d.className='card';d.textContent='📣 '+b.m;
+ if(/^https:\/\//.test(b.l||'')){d.style.cursor='pointer';d.onclick=function(){window.open(b.l,'_blank')}}a.parentNode.insertBefore(d,a)}
+var R=window.render;window.render=function(){R.apply(this,arguments);
+ try{if(CFG.off&&CFG.off[tab]&&!isMod()){var a=document.getElementById('app');a.innerHTML='<div class="card"><b>🛠️ '+T('यह सेक्शन कुछ समय के लिए बंद है','This section is temporarily off')+'</b></div>';clearInterval(TM);TM=null}banner()}catch(e){}};
+function cfgLoad(){pcFb('GET',undefined,'!config').then(function(r){if(r&&r.error)return;var n={off:(r&&r.off)||{},banner:(r&&r.banner)||null},s=JSON.stringify(n);if(s===JSON.stringify(CFG))return;CFG=n;try{localStorage.setItem('gy_cfg',s)}catch(e){}if(!document.getElementById('amo'))window.render()}).catch(function(){})}
+setTimeout(cfgLoad,4000);setInterval(function(){if(!document.hidden)cfgLoad()},300000);
+/* admin log */
+var P=window.pcFb;window.pcFb=function(m,b,p,q){var r=P(m,b,p,q);
+ if(m!=='GET'&&/^!(bans|notice|config|coins|reports|support|safety)\b/.test(p)&&!(m==='POST'&&/^!(reports|support|safety)/.test(p))&&isMod())
+  r.then(function(x){if(!(x&&x.error))P('POST',{by:admEm(),a:m,p:p,ts:{'.sv':'timestamp'}},'!alog').catch(function(){})}).catch(function(){});
+ return r};
+/* control page */
+ADM_PG.ctl=['🎛️','कंट्रोल और लॉग','Controls & log'];
+var B=window.admBody;window.admBody=function(p,F){
+ if(p==='home')return B(p,F)+(F?navRow('🎛️',T('कंट्रोल और लॉग','Controls & log'),T('फ़ीचर ON/OFF, बैनर, लॉग, CSV','Features, banner, log, CSV'),"admPg('ctl')"):'');
+ if(p!=='ctl'||!F)return B(p,F);
+ return '<div class="card" style="margin-top:0"><b>📣 '+T('होम बैनर','Banner')+'</b><input id="cbm" maxlength="200" placeholder="'+T('बैनर का संदेश','Banner text')+'" style="width:100%;box-sizing:border-box"><input id="cbl" placeholder="https:// link (optional)" style="width:100%;box-sizing:border-box"><button class="btn" onclick="gyBanSave(1)">'+T('दिखाएँ','Show')+'</button><button class="btn ghost" onclick="gyBanSave(0)">'+T('हटाएँ','Remove')+'</button></div><div class="card"><b>⚙️ '+T('फ़ीचर ON/OFF','Features')+'</b><div id="cfl">...</div></div><div class="card"><b>📋 '+T('यूज़र CSV','Users CSV')+'</b><button class="btn ghost" onclick="gyCsv()">'+T('कॉपी करें','Copy')+'</button></div><div class="card"><b>🧾 '+T('एडमिन लॉग (आखिरी 50)','Admin log (last 50)')+'</b><div id="clg" class="muted">...</div></div>'};
+function draw(){var l=document.getElementById('cfl');if(!l)return;l.innerHTML=mods().map(function(x){var off=CFG.off[x.id];return '<button class="btn ghost" onclick="gyFlag(\''+x.id+'\')">'+x.icon+' '+esc2(T(x.t[0],x.t[1]))+': '+(off?'🔴 OFF':'🟢 ON')+'</button>'}).join('')}
+var L=window.admLoad;window.admLoad=function(){L();if(ADM.pg!=='ctl'||!isAdmin())return;
+ pcFb('GET',undefined,'!config').then(function(r){if(r&&r.error){note('⚠️ '+r.error);return}CFG={off:(r&&r.off)||{},banner:(r&&r.banner)||null};draw();var b=CFG.banner||{},m=document.getElementById('cbm'),k=document.getElementById('cbl');if(m){m.value=b.m||'';k.value=b.l||''}});
+ pcFb('GET',undefined,'!alog',' orderBy="$key"&limitToLast=50'.trim()).then(function(r){var e=document.getElementById('clg');if(!e)return;if(r&&r.error){e.textContent=r.error;return}var v=Object.keys(r||{}).sort().reverse();e.innerHTML=v.map(function(k){var x=r[k];return '<div style="word-break:break-all;margin:6px 0">'+esc2(new Date(x.ts).toLocaleString()+' · '+x.by+' · '+x.a+' '+x.p)+'</div>'}).join('')||'—'})};
+window.gyFlag=function(id){if(!isAdmin())return;var v=!CFG.off[id];if(!confirm((v?'OFF: ':'ON: ')+id+' ?'))return;admRes(pcFb(v?'PUT':'DELETE',v?true:undefined,'!config/off/'+id)).then(function(ok){if(ok){if(v)CFG.off[id]=true;else delete CFG.off[id];draw()}})};
+window.gyBanSave=function(on){if(!isAdmin())return;var m=document.getElementById('cbm').value.trim(),l=document.getElementById('cbl').value.trim();if(on&&!m)return;admRes(pcFb(on?'PUT':'DELETE',on?{m:m,l:l}:undefined,'!config/banner')).then(function(ok){if(ok){CFG.banner=on?{m:m,l:l}:null;note(T('सेव हो गया','Saved'))}})};
+window.gyCsv=function(){if(!isAdmin())return;pcFb('GET',undefined,'!active').then(function(r){if(!r||r.error){note('⚠️');return}var d=function(t){return t?new Date(t).toISOString():''},c='uid,first_seen,last_seen\n'+Object.keys(r).map(function(u){return u+','+d(r[u].f)+','+d(r[u].t)}).join('\n');
+ var t=document.createElement('textarea');t.value=c;document.body.appendChild(t);t.select();var ok=document.execCommand('copy');t.remove();note(ok?T('CSV कॉपी हो गया','CSV copied'):'Copy failed')})};
+/* 10 min bina chhue admin panel band */
+var last=Date.now();['click','touchstart','keydown','input','scroll'].forEach(function(n){document.addEventListener(n,function(){if(document.getElementById('amo')&&Date.now()-last>6e5)admClose();last=Date.now()},true)});
+setInterval(function(){if(document.getElementById('amo')&&Date.now()-last>6e5)admClose()},30000);
+})();
+</script>
+</body>
 </html>
