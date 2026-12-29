@@ -3339,7 +3339,7 @@ function helpOpen(){helpClose();try{history.pushState({},'')}catch(e){window.gyL
   +'<p class="muted">'+T('लॉगिन नहीं हो पा रहा? ईमेल से अकाउंट डिलीट की रिक्वेस्ट भेजें:','Cannot log in? Send an account deletion request by email:')+' <b style="word-break:break-all">'+DEL_EMAIL+'</b></p><button class="btn ghost" onclick="delMail()">✉️ '+T('ईमेल से डिलीट रिक्वेस्ट','Request deletion by email')+'</button></div>';
  document.body.appendChild(d);document.body.style.overflow='hidden'}
 // ===== Admin: Reports panel / रिपोर्ट देखने का पैनल =====
-var ADMIN_EMAILS=['shreesitaram9988@gmail.com']; /* sirf ye email login hone par menu mein Admin dikhega / only these emails see the Admin entry */
+var ADMIN_EMAILS=['shreesitaram9988@gmail.com','sonamattri999@gmail.com']; /* sirf ye email login hone par menu mein Admin dikhega / only these emails see the Admin entry */
 var DEL_EMAIL='shreesitaram9988@gmail.com'; /* account delete request email */
 var MOD_EMAILS=[]; /* helper emails: sirf reports/support dekh aur band kar sakte (ban nahi). Firebase rules mein bhi inhe jodna hoga / helpers: view+close only */
 var ADM={list:{},sup:{},tab:'new',newBy:{},nr:0,ns:0,nc:0};
