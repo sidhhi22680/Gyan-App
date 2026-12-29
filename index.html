@@ -3296,7 +3296,7 @@ function acctDel(){var X=window.GYX,a=X&&X.au&&X.au(),g=function(i){var e=docume
  if(!g('hdk').checked){note(T('पहले चेकबॉक्स पर टिक करें','Please tick the checkbox first'));return}
  var u='https://identitytoolkit.googleapis.com/v1/accounts:',k='?key='+encodeURIComponent(X.key),
  post=function(p,b){return fetch(u+p+k,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)}).then(function(r){return r.json()}).then(function(j){if(j.error)throw new Error(j.error.message);return j})};
- post('signInWithPassword',{email:a.email,password:pw,returnSecureToken:true}).then(function(j){var dl=function(n){return fetch(X.db+'/ludo/'+n+'/'+encodeURIComponent(j.localId)+'.json?auth='+encodeURIComponent(j.idToken),{method:'DELETE'}).catch(function(){})};var dr=function(n){return fetch(X.db+'/'+n+'/'+encodeURIComponent(j.localId)+'.json?auth='+encodeURIComponent(j.idToken),{method:'DELETE'}).catch(function(){})};var fT='?auth='+encodeURIComponent(j.idToken),fU=encodeURIComponent(j.localId),fB=X.db+'/ludo/',fD=function(p,m){return fetch(fB+p+'.json'+fT,{method:m||'DELETE'}).then(function(r){return r.json()}).catch(function(){return null})};
+ post('signInWithPassword',{email:a.email,password:pw,returnSecureToken:true}).then(function(j){var dl=function(n){return fetch(X.db+'/ludo/'+n+'/'+encodeURIComponent(j.localId)+'.json?auth='+encodeURIComponent(j.idToken),{method:'DELETE'}).catch(function(){})};fetch(X.db+'/dir/'+encodeURIComponent(j.localId)+'.json?auth='+encodeURIComponent(j.idToken),{method:'DELETE'}).catch(function(){});var dr=function(n){return fetch(X.db+'/'+n+'/'+encodeURIComponent(j.localId)+'.json?auth='+encodeURIComponent(j.idToken),{method:'DELETE'}).catch(function(){})};var fT='?auth='+encodeURIComponent(j.idToken),fU=encodeURIComponent(j.localId),fB=X.db+'/ludo/',fD=function(p,m){return fetch(fB+p+'.json'+fT,{method:m||'DELETE'}).then(function(r){return r.json()}).catch(function(){return null})};
   /* dost-list, requests, live status aur friend ID bhi hatao / also remove friend list, requests, live status and friend ID */
   var fF=fD('FL/'+fU,'GET').then(function(o){var ks=o&&typeof o==='object'&&!o.error?Object.keys(o):[];return Promise.all(ks.map(function(f){return fD('FL/'+encodeURIComponent(f)+'/'+fU)}))}).then(function(){return Promise.all([fD('FL/'+fU),fD('FR/'+fU),fD('LIVE_/'+fU),fD('FID/GY'+String(j.localId).slice(-5).toUpperCase())])});
   return Promise.all([dl('LBq'),dl('LBg'),dl('PIC'),dr('coins'),dr('active'),fF]).then(function(){return post('delete',{idToken:j.idToken})})}).then(function(){
@@ -7028,7 +7028,7 @@ function banner(){var a=document.getElementById('app'),d=document.getElementById
  d=document.createElement('div');d.id='gybn';d.className='card';d.textContent='📣 '+b.m;
  if(/^https:\/\//.test(b.l||'')){d.style.cursor='pointer';d.onclick=function(){window.open(b.l,'_blank')}}a.parentNode.insertBefore(d,a)}
 var R=window.render;window.render=function(){R.apply(this,arguments);
- try{if(CFG.off&&CFG.off[tab]&&!isMod()){var a=document.getElementById('app');a.innerHTML='<div class="card"><b>🛠️ '+T('यह सेक्शन कुछ समय के लिए बंद है','This section is temporarily off')+'</b></div>';clearInterval(TM);TM=null}banner()}catch(e){}};
+ try{var k=tab==='games'&&window.ludoIsOpen&&window.ludoIsOpen()===8?'goti':tab;if(CFG.off&&CFG.off[k]){var a=document.getElementById('app');a.innerHTML='<div class="card"><b>🛠️ '+T('यह सेक्शन कुछ समय के लिए बंद है','This section is temporarily off')+'</b></div>';clearInterval(TM);TM=null}banner()}catch(e){}};
 function cfgLoad(){pcFb('GET',undefined,'!config').then(function(r){if(r&&r.error)return;var n={off:(r&&r.off)||{},banner:(r&&r.banner)||null},s=JSON.stringify(n);if(s===JSON.stringify(CFG))return;CFG=n;try{localStorage.setItem('gy_cfg',s)}catch(e){}if(!document.getElementById('amo'))window.render()}).catch(function(){})}
 setTimeout(cfgLoad,4000);setInterval(function(){if(!document.hidden)cfgLoad()},300000);
 /* admin log */
@@ -7037,22 +7037,46 @@ var P=window.pcFb;window.pcFb=function(m,b,p,q){var r=P(m,b,p,q);
   r.then(function(x){if(!(x&&x.error))P('POST',{by:admEm(),a:m,p:p,ts:{'.sv':'timestamp'}},'!alog').catch(function(){})}).catch(function(){});
  return r};
 /* control page */
-ADM_PG.ctl=['🎛️','कंट्रोल और लॉग','Controls & log'];
+ADM_PG.ctl=['🎛️','कंट्रोल','Controls'];
 var B=window.admBody;window.admBody=function(p,F){
- if(p==='home')return B(p,F)+(F?navRow('🎛️',T('कंट्रोल और लॉग','Controls & log'),T('फ़ीचर ON/OFF, बैनर, लॉग, CSV','Features, banner, log, CSV'),"admPg('ctl')"):'');
+ if(p==='home')return B(p,F)+(F?navRow('🎛️',T('कंट्रोल','Controls'),T('फ़ीचर ON/OFF, बैनर, CSV','Features, banner, CSV'),"admPg('ctl')"):'');
  if(p!=='ctl'||!F)return B(p,F);
- return '<div class="card" style="margin-top:0"><b>📣 '+T('होम बैनर','Banner')+'</b><input id="cbm" maxlength="200" placeholder="'+T('बैनर का संदेश','Banner text')+'" style="width:100%;box-sizing:border-box"><input id="cbl" placeholder="https:// link (optional)" style="width:100%;box-sizing:border-box"><button class="btn" onclick="gyBanSave(1)">'+T('दिखाएँ','Show')+'</button><button class="btn ghost" onclick="gyBanSave(0)">'+T('हटाएँ','Remove')+'</button></div><div class="card"><b>⚙️ '+T('फ़ीचर ON/OFF','Features')+'</b><div id="cfl">...</div></div><div class="card"><b>📋 '+T('यूज़र CSV','Users CSV')+'</b><button class="btn ghost" onclick="gyCsv()">'+T('कॉपी करें','Copy')+'</button></div><div class="card"><b>🧾 '+T('एडमिन लॉग (आखिरी 50)','Admin log (last 50)')+'</b><div id="clg" class="muted">...</div></div>'};
+ return '<div class="card" style="margin-top:0"><b>🔎 '+T('यूज़र खोजें','Find user')+'</b><input id="gyq" placeholder="'+T('नाम या ईमेल','Name or email')+'" style="width:100%;box-sizing:border-box"><button class="btn" onclick="gyFind()">'+T('खोजें','Search')+'</button><div id="gyr"></div></div><div class="card"><b>📣 '+T('होम बैनर','Banner')+'</b><input id="cbm" maxlength="200" placeholder="'+T('बैनर का संदेश','Banner text')+'" style="width:100%;box-sizing:border-box"><input id="cbl" placeholder="https:// link (optional)" style="width:100%;box-sizing:border-box"><button class="btn" onclick="gyBanSave(1)">'+T('दिखाएँ','Show')+'</button><button class="btn ghost" onclick="gyBanSave(0)">'+T('हटाएँ','Remove')+'</button></div><div class="card"><b>⚙️ '+T('फ़ीचर ON/OFF','Features')+'</b><div id="cfl">...</div></div><div class="card"><b>📋 '+T('यूज़र CSV','Users CSV')+'</b><button class="btn ghost" onclick="gyCsv()">'+T('कॉपी करें','Copy')+'</button></div>'};
 function draw(){var l=document.getElementById('cfl');if(!l)return;l.innerHTML=mods().map(function(x){var off=CFG.off[x.id];return '<button class="btn ghost" onclick="gyFlag(\''+x.id+'\')">'+x.icon+' '+esc2(T(x.t[0],x.t[1]))+': '+(off?'🔴 OFF':'🟢 ON')+'</button>'}).join('')}
 var L=window.admLoad;window.admLoad=function(){L();if(ADM.pg!=='ctl'||!isAdmin())return;
- pcFb('GET',undefined,'!config').then(function(r){if(r&&r.error){note('⚠️ '+r.error);return}CFG={off:(r&&r.off)||{},banner:(r&&r.banner)||null};draw();var b=CFG.banner||{},m=document.getElementById('cbm'),k=document.getElementById('cbl');if(m){m.value=b.m||'';k.value=b.l||''}});
- pcFb('GET',undefined,'!alog',' orderBy="$key"&limitToLast=50'.trim()).then(function(r){var e=document.getElementById('clg');if(!e)return;if(r&&r.error){e.textContent=r.error;return}var v=Object.keys(r||{}).sort().reverse();e.innerHTML=v.map(function(k){var x=r[k];return '<div style="word-break:break-all;margin:6px 0">'+esc2(new Date(x.ts).toLocaleString()+' · '+x.by+' · '+x.a+' '+x.p)+'</div>'}).join('')||'—'})};
+ pcFb('GET',undefined,'!config').then(function(r){if(r&&r.error){note('⚠️ '+r.error);return}CFG={off:(r&&r.off)||{},banner:(r&&r.banner)||null};draw();var b=CFG.banner||{},m=document.getElementById('cbm'),k=document.getElementById('cbl');if(m){m.value=b.m||'';k.value=b.l||''}});};
 window.gyFlag=function(id){if(!isAdmin())return;var v=!CFG.off[id];if(!confirm((v?'OFF: ':'ON: ')+id+' ?'))return;admRes(pcFb(v?'PUT':'DELETE',v?true:undefined,'!config/off/'+id)).then(function(ok){if(ok){if(v)CFG.off[id]=true;else delete CFG.off[id];draw()}})};
 window.gyBanSave=function(on){if(!isAdmin())return;var m=document.getElementById('cbm').value.trim(),l=document.getElementById('cbl').value.trim();if(on&&!m)return;admRes(pcFb(on?'PUT':'DELETE',on?{m:m,l:l}:undefined,'!config/banner')).then(function(ok){if(ok){CFG.banner=on?{m:m,l:l}:null;note(T('सेव हो गया','Saved'))}})};
 window.gyCsv=function(){if(!isAdmin())return;pcFb('GET',undefined,'!active').then(function(r){if(!r||r.error){note('⚠️');return}var d=function(t){return t?new Date(t).toISOString():''},c='uid,first_seen,last_seen\n'+Object.keys(r).map(function(u){return u+','+d(r[u].f)+','+d(r[u].t)}).join('\n');
  var t=document.createElement('textarea');t.value=c;document.body.appendChild(t);t.select();var ok=document.execCommand('copy');t.remove();note(ok?T('CSV कॉपी हो गया','CSV copied'):'Copy failed')})};
+/* naam / email se khoj */
+function dirPut(){var a=window.GYX&&GYX.au&&GYX.au();if(!a||!a.email)return;var v={n:String(pcName()||'').slice(0,40),e:String(a.email).toLowerCase()},s=a.uid+v.n+v.e;try{if(localStorage.getItem('gy_dir')===s)return}catch(e){}
+ pcFb('PUT',v,'!dir/'+a.uid).then(function(r){if(r&&!r.error)try{localStorage.setItem('gy_dir',s)}catch(e){}}).catch(function(){})}
+setTimeout(dirPut,8000);setInterval(dirPut,300000);
+var DIR={};window.gyFind=function(){if(!isAdmin())return;var q=document.getElementById('gyq').value.trim().toLowerCase(),o=document.getElementById('gyr');if(q.length<2){o.textContent=T('कम से कम 2 अक्षर लिखें','Type at least 2 letters');return}
+ o.textContent='...';pcFb('GET',undefined,'!dir').then(function(r){if(r&&r.error){o.textContent=r.error;return}DIR=r||{};var k=Object.keys(DIR).filter(function(u){var x=DIR[u]||{};return (x.n+' '+x.e).toLowerCase().indexOf(q)>-1}).slice(0,20);
+ o.innerHTML=k.map(function(u){var x=DIR[u];return '<button class="btn ghost" style="word-break:break-all" onclick="gyOpen(\''+esc2(u)+'\')">'+esc2(x.n||'-')+'<br><small>'+esc2(x.e||'')+'</small></button>'}).join('')||T('कोई नहीं मिला','No match')}).catch(function(){o.textContent=T('नेटवर्क एरर','Network error')})};
+window.gyOpen=function(u){admPg('stat');var i=document.getElementById('amq');if(i){i.value=u;admUser();i.scrollIntoView()}};
 /* 10 min bina chhue admin panel band */
 var last=Date.now();['click','touchstart','keydown','input','scroll'].forEach(function(n){document.addEventListener(n,function(){if(document.getElementById('amo')&&Date.now()-last>6e5)admClose();last=Date.now()},true)});
 setInterval(function(){if(document.getElementById('amo')&&Date.now()-last>6e5)admClose()},30000);
+/* sirf Math aur Reasoning quiz: time kam/jyada/band */
+var TS=40;try{var v=localStorage.getItem('gy_mt');if(v!==null)TS=+v}catch(e){}
+function mathQ(){if(tab!=='quiz'||!S||!S.qs||!S.qs.length||S.done||S.mock)return false;var q=S.qs[S.i];return !!q&&(q.c==='math'||q.c==='reason')}
+function paint(){var e=document.getElementById('tm'),b=document.getElementById('tb');if(!e||!b)return;e.textContent=TS?left:'∞';b.style.width=(TS?Math.min(100,left/TS*100):100)+'%'}
+var TK=window.tick;window.tick=function(){TK();if(mathQ()&&!S.locked)paint()};
+var MR=window.render;window.render=function(){var had=!!TM;MR.apply(this,arguments);
+ var e=document.getElementById('tm');if(!e||!mathQ()||S.locked)return;
+ if(!TS){clearInterval(TM);TM=null}else if(!had||S.gyk!==S.i){left=TS;if(!TM)TM=setInterval(window.tick,1000)}S.gyk=S.i;
+ var box=document.createElement('div');box.style.cssText='display:flex;gap:6px;flex-wrap:wrap;justify-content:center';
+ [30,40,60,90,0].forEach(function(n){var x=document.createElement('button');x.className='btn'+(n===TS?'':' ghost');x.style.cssText='width:auto;margin:0;padding:6px 12px';x.textContent=n?n+'s':T('बंद','Off');
+  x.onclick=function(){TS=n;try{localStorage.setItem('gy_mt',n)}catch(e){}clearInterval(TM);TM=null;S.gyk=-1;window.render()};box.appendChild(x)});
+ var w=e.parentNode.parentNode,A=document.getElementById('app');w.appendChild(box);w.style.margin='0 0 10px';A.insertBefore(w,A.firstChild);paint()};
+/* 40s se zyada ya timer band: leaderboard mein nahi judega */
+var LB=window.lbAdd;window.lbAdd=function(k){if(k==='q'&&mathQ()&&(!TS||TS>40))return;return LB.apply(this,arguments)};
+/* sabhi quiz aur paper: timer upar daaye kone mein */
+var CS=document.createElement('style');CS.textContent='#tm,#ptm,#ext{position:fixed;right:10px;top:calc(env(safe-area-inset-top,0px) + 64px);z-index:40;background:var(--card);color:var(--ink);border:2px solid var(--gold);border-radius:20px;padding:5px 12px;font-size:17px;font-weight:800}#tm:before,#ptm:before,#ext:before{content:"⏱️ "}';document.head.appendChild(CS);
+var CR=window.render;window.render=function(){CR.apply(this,arguments);var e=document.getElementById('tm');if(e)e.parentNode.style.cssText='font-size:0;margin:0';['ptm','ext'].forEach(function(i){var x=document.getElementById(i);if(x&&x.previousSibling&&x.previousSibling.nodeType===3)x.previousSibling.textContent=''})};
 })();
 </script>
 </body>
