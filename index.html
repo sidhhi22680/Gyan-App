@@ -7054,8 +7054,10 @@ function dirPut(){var a=window.GYX&&GYX.au&&GYX.au();if(!a||!a.email)return;var 
  pcFb('PUT',v,'!dir/'+a.uid).then(function(r){if(r&&!r.error)try{localStorage.setItem('gy_dir',s)}catch(e){}}).catch(function(){})}
 setTimeout(dirPut,8000);setInterval(dirPut,300000);
 var DIR={};window.gyFind=function(){if(!isAdmin())return;var q=document.getElementById('gyq').value.trim().toLowerCase(),o=document.getElementById('gyr');if(q.length<2){o.textContent=T('कम से कम 2 अक्षर लिखें','Type at least 2 letters');return}
- o.textContent='...';pcFb('GET',undefined,'!dir').then(function(r){if(r&&r.error){o.textContent=r.error;return}DIR=r||{};var k=Object.keys(DIR).filter(function(u){var x=DIR[u]||{};return (x.n+' '+x.e).toLowerCase().indexOf(q)>-1}).slice(0,20);
- o.innerHTML=k.map(function(u){var x=DIR[u];return '<button class="btn ghost" style="word-break:break-all" onclick="gyOpen(\''+esc2(u)+'\')">'+esc2(x.n||'-')+'<br><small>'+esc2(x.e||'')+'</small></button>'}).join('')||T('कोई नहीं मिला','No match')}).catch(function(){o.textContent=T('नेटवर्क एरर','Network error')})};
+ o.textContent='...';var me=window.GYX&&GYX.au&&GYX.au(),get=function(p){return pcFb('GET',undefined,p).then(function(r){return r&&!r.error?r:{}}).catch(function(){return {}})};
+ Promise.all([get('!dir'),get('FL/'+(me?me.uid:'x')),get('LBq'),get('LBg')]).then(function(R){DIR={};R.forEach(function(r){Object.keys(r).forEach(function(u){var v=r[u]||{},d=DIR[u]||(DIR[u]={n:'',e:''});if(v.e)d.e=v.e;if(v.n&&d.n.indexOf(v.n)<0)d.n=d.n?d.n+' / '+v.n:v.n})});
+ var k=Object.keys(DIR).filter(function(u){var x=DIR[u]||{};return (x.n+' '+x.e).toLowerCase().indexOf(q)>-1}).slice(0,20);
+ o.innerHTML=k.map(function(u){var x=DIR[u];return '<button class="btn ghost" style="word-break:break-all" onclick="gyOpen(\''+esc2(u)+'\')">'+esc2(x.n||'-')+'<br><small>'+esc2(x.e||'')+'</small></button>'}).join('')||T('कोई नहीं मिला','No match')})};
 window.gyOpen=function(u){admPg('stat');var i=document.getElementById('amq');if(i){i.value=u;admUser();i.scrollIntoView()}};
 /* 10 min bina chhue admin panel band */
 var last=Date.now();['click','touchstart','keydown','input','scroll'].forEach(function(n){document.addEventListener(n,function(){if(document.getElementById('amo')&&Date.now()-last>6e5)admClose();last=Date.now()},true)});
@@ -7075,7 +7077,7 @@ var MR=window.render;window.render=function(){var had=!!TM;MR.apply(this,argumen
 /* 40s se zyada ya timer band: leaderboard mein nahi judega */
 var LB=window.lbAdd;window.lbAdd=function(k){if(k==='q'&&mathQ()&&(!TS||TS>40))return;return LB.apply(this,arguments)};
 /* sabhi quiz aur paper: timer upar daaye kone mein */
-var CS=document.createElement('style');CS.textContent='#tm,#ptm,#ext{position:fixed;right:10px;top:calc(env(safe-area-inset-top,0px) + 64px);z-index:40;background:var(--card);color:var(--ink);border:2px solid var(--gold);border-radius:20px;padding:5px 12px;font-size:17px;font-weight:800}#tm:before,#ptm:before,#ext:before{content:"⏱️ "}';document.head.appendChild(CS);
+var CS=document.createElement('style');CS.textContent='#tm,#ptm,#ext{position:fixed;right:10px;top:calc(env(safe-area-inset-top,0px) + 64px);z-index:40;background:var(--card);color:var(--ink);border:2px solid var(--gold);border-radius:20px;padding:5px 12px;font-size:17px;font-weight:800}#tm:before,#ptm:before,#ext:before{content:"⏱️ "}';CS.textContent+='header #lg{visibility:hidden}';document.head.appendChild(CS);
 var CR=window.render;window.render=function(){CR.apply(this,arguments);var e=document.getElementById('tm');if(e)e.parentNode.style.cssText='font-size:0;margin:0';['ptm','ext'].forEach(function(i){var x=document.getElementById(i);if(x&&x.previousSibling&&x.previousSibling.nodeType===3)x.previousSibling.textContent=''})};
 })();
 </script>
