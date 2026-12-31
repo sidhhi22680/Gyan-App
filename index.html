@@ -7032,9 +7032,9 @@ var R=window.render;window.render=function(){R.apply(this,arguments);
 function cfgLoad(){pcFb('GET',undefined,'!config').then(function(r){if(r&&r.error)return;var n={off:(r&&r.off)||{},banner:(r&&r.banner)||null},s=JSON.stringify(n);if(s===JSON.stringify(CFG))return;CFG=n;try{localStorage.setItem('gy_cfg',s)}catch(e){}if(!document.getElementById('amo'))window.render()}).catch(function(){})}
 setTimeout(cfgLoad,4000);setInterval(function(){if(!document.hidden)cfgLoad()},300000);
 /* admin log */
-var P=window.pcFb;window.pcFb=function(m,b,p,q){var r=P(m,b,p,q);
+var PFB=window.pcFb;window.pcFb=function(m,b,p,q){var r=PFB(m,b,p,q);
  if(m!=='GET'&&/^!(bans|notice|config|coins|reports|support|safety)\b/.test(p)&&!(m==='POST'&&/^!(reports|support|safety)/.test(p))&&isMod())
-  r.then(function(x){if(!(x&&x.error))P('POST',{by:admEm(),a:m,p:p,ts:{'.sv':'timestamp'}},'!alog').catch(function(){})}).catch(function(){});
+  r.then(function(x){if(!(x&&x.error))PFB('POST',{by:admEm(),a:m,p:p,ts:{'.sv':'timestamp'}},'!alog').catch(function(){})}).catch(function(){});
  return r};
 /* control page */
 ADM_PG.fnd=['🔎','यूज़र खोजें','Find user'];ADM_PG.bnr=['📣','होम बैनर','Home banner'];ADM_PG.emg=['🚨','इमरजेंसी','Emergency'];
@@ -7081,6 +7081,40 @@ var LB=window.lbAdd;window.lbAdd=function(k){if(k==='q'&&mathQ()&&(!TS||TS>40))r
 /* sabhi quiz aur paper: timer upar daaye kone mein */
 var CS=document.createElement('style');CS.textContent='#tm,#ptm,#ext{position:fixed;right:10px;top:calc(env(safe-area-inset-top,0px) + 64px);z-index:40;background:var(--card);color:var(--ink);border:2px solid var(--gold);border-radius:20px;padding:5px 12px;font-size:17px;font-weight:800}#tm:before,#ptm:before,#ext:before{content:"⏱️ "}';CS.textContent+='header #lg{visibility:hidden}';document.head.appendChild(CS);
 var CR=window.render;window.render=function(){CR.apply(this,arguments);var e=document.getElementById('tm');if(e)e.parentNode.style.cssText='font-size:0;margin:0';['ptm','ext'].forEach(function(i){var x=document.getElementById(i);if(x&&x.previousSibling&&x.previousSibling.nodeType===3)x.previousSibling.textContent=''})};
+/* meri pragati: subject-wise sahi/galat (isi phone mein) */
+function PG(){try{return JSON.parse(localStorage.getItem('gy_pg'))||{}}catch(e){return {}}}
+var AN=window.ans;window.ans=function(k){var q=tab==='quiz'&&S&&!S.locked&&S.qs&&S.qs[S.i];if(q){var p=PG(),x=p[q.c]||(p[q.c]=[0,0]);x[k===q.a?0:1]++;try{localStorage.setItem('gy_pg',JSON.stringify(p))}catch(e){}}return AN.apply(this,arguments)};
+var PR=window.render;window.render=function(){PR.apply(this,arguments);if(tab!=='profile')return;var a=document.getElementById('app');if(/Continue without login|बिना लॉगिन/.test(a.textContent))return;var p=PG(),weak=null;
+ var rows=CATS.filter(function(c){return p[c[0]]}).map(function(c){var x=p[c[0]],n=x[0]+x[1],pc=Math.round(x[0]*100/n),nm=c[2].split('|'),t=T(nm[0],nm[1]||nm[0]);if(n>=10&&(!weak||pc<weak[1]))weak=[t,pc];
+  return '<div style="margin:10px 0">'+c[1]+' '+t+' <b style="float:right">'+x[0]+'/'+n+' · '+pc+'%</b><div style="height:8px;border-radius:4px;background:var(--line,#8884);margin-top:4px"><div style="height:8px;border-radius:4px;width:'+pc+'%;background:var(--gold)"></div></div></div>'}).join('');
+ var d=document.createElement('div');d.className='card';d.innerHTML='<b>📊 '+T('मेरी प्रगति','My progress')+'</b>'+(rows||'<p class="muted">'+T('क्विज़ खेलें, यहाँ आपकी प्रगति दिखेगी।','Play a quiz to see your progress.')+'</p>')+(weak&&weak[1]<70?'<p>💡 '+T('ज़्यादा अभ्यास करें: ','Practise more: ')+weak[0]+'</p>':'');a.appendChild(d)};
+/* theme rang: profile se chunein (sabke liye khule) */
+var TC=[['👑','जामुनी','Purple','#3B0764','#4A1275','#B58CFF'],['🌊','नीला','Blue','#0b4f6c','#0b6f99','#6cc8f0'],['🌿','हरा','Green','#14532d','#15803d','#86efac'],['🌅','केसरिया','Saffron','#9a3412','#c2410c','#fdba74'],['🌹','गुलाबी','Pink','#9d174d','#be185d','#f9a8d4']];
+function tcGet(){try{var v=localStorage.getItem('gy_color');return v===null?-1:+v}catch(e){return -1}}
+function tcApply(i){var t=TC[i];if(!t)return;var st=document.getElementById('gyth2');if(!st){st=document.createElement('style');st.id='gyth2';document.head.appendChild(st)}
+ var d='--acc:'+t[5]+';--hd:'+t[3];st.textContent='html body #nav{background:linear-gradient(135deg,var(--hd),var(--acc))!important}:root:root:root:root{--hd:'+t[3]+';--acc:'+t[4]+'}@media (prefers-color-scheme:dark){:root:root:root:root:not([data-theme="light"]){'+d+'}}:root:root:root:root[data-theme="dark"]{'+d+'}'}
+tcApply(tcGet());
+window.gyColor=function(i){try{localStorage.setItem('gy_color',i)}catch(e){}tcApply(i);window.render()};
+var TR=window.render;window.render=function(){TR.apply(this,arguments);if(tab!=='profile')return;var a=document.getElementById('app');if(/Continue without login|बिना लॉगिन/.test(a.textContent))return;
+ var c=tcGet(),d=document.createElement('div');d.className='card';
+ var h='<b>🎨 '+T('अपना थीम चुनें','Choose your theme')+'</b><div style="display:flex;justify-content:space-between;margin:14px 0">'+TC.map(function(t,i){var on=i===c;
+ return '<button onclick="gyColor('+i+')" style="background:none;border:0;padding:0;color:inherit;font:inherit;text-align:center;flex:1;min-width:0"><span style="display:flex;align-items:center;justify-content:center;width:46px;height:46px;margin:0 auto;border-radius:50%;font-size:20px;color:#fff;background:linear-gradient(135deg,'+t[3]+','+t[5]+');box-shadow:'+(on?'0 0 0 3px var(--card),0 0 0 6px '+t[4]+',0 6px 14px '+t[4]+'88':'0 3px 8px #0003')+';transform:scale('+(on?1.08:1)+')">'+(on?'✓':t[0])+'</span><small style="display:block;margin-top:9px;font-weight:'+(on?800:500)+'">'+T(t[1],t[2])+'</small></button>'}).join('')+'</div>';
+ h+='<div style="display:flex;gap:4px;padding:4px;border-radius:30px;border:1px solid var(--line,#8884)">'+[['auto','✨ ऑटो','✨ Auto'],['light','☀️ लाइट','☀️ Light'],['dark','🌙 डार्क','🌙 Dark']].map(function(m){var on=gyMode()===m[0];return '<button onclick="gyPick(\''+m[0]+'\');render()" style="flex:1;border:0;border-radius:26px;padding:10px 4px;font:inherit;font-weight:700;color:'+(on?'#fff':'inherit')+';background:'+(on?'linear-gradient(135deg,var(--hd),var(--acc))':'none')+'">'+T(m[1],m[2])+'</button>'}).join('')+'</div>';d.innerHTML=h;a.appendChild(d)};
+/* 2027: naye saal ka jashn + mera lakshya countdown */
+function goal(){try{return JSON.parse(localStorage.getItem('gy_goal'))}catch(e){return null}}
+window.gyGoalSave=function(){var n=document.getElementById('gln').value.trim().slice(0,30),d=document.getElementById('gld').value;if(!n||!d)return;try{localStorage.setItem('gy_goal',JSON.stringify({n:n,d:d}))}catch(e){}window.render()};
+window.gyGoalDel=function(){try{localStorage.removeItem('gy_goal')}catch(e){}window.render()};
+function party(){if(document.getElementById('gyfx'))return;var w=document.createElement('div');w.id='gyfx';w.style.cssText='position:fixed;inset:0;pointer-events:none;z-index:60;overflow:hidden';
+ var st='<style>@keyframes gyf{to{transform:translateY(110vh) rotate(540deg)}}</style>',E=['🎉','🎊','✨','⭐','🎈'];for(var i=0;i<28;i++)st+='<span style="position:absolute;top:-40px;left:'+Math.random()*95+'%;font-size:'+(16+Math.random()*16)+'px;animation:gyf '+(2+Math.random()*2)+'s linear '+Math.random()+'s forwards">'+E[i%5]+'</span>';w.innerHTML=st;document.body.appendChild(w);setTimeout(function(){w.remove()},5200)}
+window.gyParty=party;
+var NR=window.render;window.render=function(){NR.apply(this,arguments);var a=document.getElementById('app');if(tab!=='quiz'||NAV.v||document.getElementById('tm')||(S&&S.qs&&S.qs.length)||/Continue without login|बिना लॉगिन/.test(a.textContent))return;
+ var now=new Date(),g=goal(),h='';
+ if(now.getFullYear()===2027&&now.getMonth()===0){h+='<div onclick="gyParty()" style="background:linear-gradient(135deg,var(--hd),var(--acc));color:#fff;border-radius:18px;padding:16px;text-align:center;margin-bottom:10px"><div style="font-size:24px;font-weight:800">🎉 Happy New Year 2027</div><div>'+T('नया साल, नया लक्ष्य · टैप करें ✨','New year, new goal · tap ✨')+'</div></div>';
+  try{if(!localStorage.getItem('gy_ny27')){localStorage.setItem('gy_ny27','1');setTimeout(party,300)}}catch(e){}}
+ if(g){var p=g.d.split('-'),left=Math.round((new Date(p[0],p[1]-1,p[2])-new Date(now.getFullYear(),now.getMonth(),now.getDate()))/864e5);
+  h+='<div class="card" style="text-align:center"><b>🎯 '+esc2(g.n)+'</b><div style="font-size:34px;font-weight:800">'+(left>0?left:left===0?'🔥':'✅')+'</div><div>'+(left>0?T('दिन बाकी','days left'):left===0?T('आज परीक्षा है, शुभकामनाएँ!','Exam is today, all the best!'):T('तारीख निकल गई, नया लक्ष्य रखें','Date passed, set a new goal'))+'</div><button class="btn ghost" onclick="gyGoalDel()">'+T('बदलें','Change')+'</button></div>'}
+ else h+='<div class="card"><b>🎯 '+T('मेरा 2027 लक्ष्य','My 2027 goal')+'</b><input id="gln" maxlength="30" placeholder="'+T('परीक्षा का नाम (जैसे SSC)','Exam name (e.g. SSC)')+'" style="width:100%;box-sizing:border-box"><input id="gld" type="date" style="width:100%;box-sizing:border-box"><button class="btn" onclick="gyGoalSave()">'+T('काउंटडाउन शुरू करें','Start countdown')+'</button></div>';
+ var d=document.createElement('div');d.innerHTML=h;a.insertBefore(d,a.firstChild)};
 })();
 </script>
 </body>
